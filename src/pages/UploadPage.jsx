@@ -14,6 +14,8 @@ import { useNavigate } from "react-router-dom";
 
 import Button from "../components/ui/Button";
 
+import ValidationSummary from "../components/upload/ValidationSummary";
+
 // Build the CSV preparation wizard from reusable components
 export default function UploadPage() {
     const navigate = useNavigate();
@@ -79,6 +81,7 @@ export default function UploadPage() {
                     <DataFormatSettings
                         formats={upload.formats}
                         onChange={upload.handleFormatChange}
+                        detection={upload.formatDetection}
                         disabled={upload.processing}
                     />
 
@@ -108,32 +111,38 @@ export default function UploadPage() {
             )}
 
             {/* Step 4: Navigation */}
-            {upload.currentStep === 4 && (
-                <div className="upload-actions upload-actions--between">
-                    <Button
-                        variant="secondary"
-                        arrow="left"
-                        onClick={upload.handleBack}
-                        disabled={busy}
-                    >
-                        Back
-                    </Button>
 
-                    <Button
-                        variant="primary"
-                        arrow="right"
-                        onClick={() => navigate("/analysis")}
-                        disabled={
-                            busy ||
-                            upload.validationResult?.integrity?.status !== "passed" ||
-                            !Object.values(upload.validationResult?.analysisEligibility ?? {}).some(
-                                (operation) => operation.status === "available"
-                            )
-                        }
-                    >
-                        Continue to Analysis
-                    </Button>
-                </div>
+            {/* Step 4: Review validation results before analysis. */}
+            {upload.currentStep === 4 && (
+                <>
+                    <ValidationSummary validationResult={upload.validationResult} />
+
+                    <div className="upload-actions upload-actions--between">
+                        <Button
+                            variant="secondary"
+                            arrow="left"
+                            onClick={upload.handleBack}
+                            disabled={busy}
+                        >
+                            Back
+                        </Button>
+
+                        <Button
+                            variant="primary"
+                            arrow="right"
+                            onClick={() => navigate("/analysis")}
+                            disabled={
+                                busy ||
+                                upload.validationResult?.integrity?.status !== "passed" ||
+                                !Object.values(
+                                    upload.validationResult?.analysisEligibility ?? {}
+                                ).some((operation) => operation.status === "available")
+                            }
+                        >
+                            Continue to Analysis
+                        </Button>
+                    </div>
+                </>
             )}
         </main>
     );
