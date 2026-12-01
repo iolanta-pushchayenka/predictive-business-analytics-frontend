@@ -1,10 +1,79 @@
-import { DATE_FORMATS } from "../utils/normalizeDate";
-import { AMOUNT_FORMATS } from "../utils/normalizeAmount";
+import { AMOUNT_FORMATS, DATE_FORMATS } from "analytics-core";
 import "./DataFormatSettings.css";
 
-// Display configurable date and amount formats for the CSV dataset.
-export default function DataFormatSettings({ formats, onChange, disabled = false }) {
-    // Update a format setting while preserving other selections.
+const FORMAT_OPTIONS = {
+    date: [
+        { value: DATE_FORMATS.DMY_SLASH, label: "DD/MM/YYYY or DD/MM/YY" },
+        { value: DATE_FORMATS.MDY_SLASH, label: "MM/DD/YYYY or MM/DD/YY" },
+        { value: DATE_FORMATS.YMD_DASH, label: "YYYY-MM-DD" },
+        { value: DATE_FORMATS.DMY_DOT, label: "DD.MM.YYYY or DD.MM.YY" },
+        { value: DATE_FORMATS.YMD_SLASH, label: "YYYY/MM/DD" }
+    ],
+    amount: [
+        { value: AMOUNT_FORMATS.DOT, label: "1234.56" },
+        { value: AMOUNT_FORMATS.US, label: "1,234.56" },
+        { value: AMOUNT_FORMATS.EU_DOT, label: "1.234,56" },
+        { value: AMOUNT_FORMATS.EU_SPACE, label: "1 234,56" },
+        { value: AMOUNT_FORMATS.COMMA, label: "1234,56" }
+    ]
+};
+
+const DETECTION_MESSAGES = {
+    detected: "A matching format was suggested automatically. You can change it.",
+    ambiguous: "Several formats match these values. Please confirm the correct format.",
+    mixed_or_invalid:
+        "No single format recognizes enough values. The column may contain mixed or invalid data.",
+    unrecognized: "The format could not be recognized. Please select it manually.",
+    unavailable: "The column is not mapped."
+};
+
+// Get a readable label for a detected format.
+function getFormatLabel(field, format) {
+    return FORMAT_OPTIONS[field].find((option) => option.value === format)?.label ?? format;
+}
+
+// Display the detection status and best-matching formats.
+function FormatDetectionInfo({ field, detection }) {
+    if (!detection) return null;
+
+    const topCandidates = (detection.candidates ?? []).slice(0, 2);
+
+    return (
+        <div className={`format-detection format-detection--${detection.status}`}>
+            <p className="format-detection-title">
+                {detection.status === "detected"
+                    ? "Suggested automatically"
+                    : detection.status === "ambiguous"
+                      ? "Confirmation required"
+                      : "Manual review required"}
+            </p>
+
+            <p className="format-detection-message">
+                {DETECTION_MESSAGES[detection.status] ?? "Please review the format."}
+            </p>
+
+            {topCandidates.length > 0 && (
+                <ul className="format-detection-candidates">
+                    {topCandidates.map((candidate) => (
+                        <li key={candidate.format}>
+                            <span>{getFormatLabel(field, candidate.format)}</span>
+                            <span>{(candidate.coverage * 100).toFixed(1)}% recognized</span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
+// Display editable formats with automatic detection information.
+export default function DataFormatSettings({
+    formats,
+    onChange,
+    detection = null,
+    disabled = false
+}) {
+    // Update one format while preserving the other selections.
     function handleChange(field, value) {
         onChange({
             ...formats,
@@ -17,9 +86,12 @@ export default function DataFormatSettings({ formats, onChange, disabled = false
     return (
         <section className="data-formats" aria-labelledby="data-formats-title">
             <div className="data-formats-header">
-                <h2 id="data-formats-title">Data Format Settings</h2>
+                <h2 id="data-formats-title">Data Format Review</h2>
 
-                <p>Specify how dates and numeric values should be interpreted in your CSV file.</p>
+                <p>
+                    We checked your CSV values and suggested formats where possible. Please review
+                    them before validation.
+                </p>
             </div>
 
             <div className="data-formats-grid">
@@ -38,12 +110,15 @@ export default function DataFormatSettings({ formats, onChange, disabled = false
                         required
                     >
                         <option value="">Select date format</option>
-                        <option value={DATE_FORMATS.DMY_SLASH}>DD/MM/YYYY or DD/MM/YY</option>
-                        <option value={DATE_FORMATS.MDY_SLASH}>MM/DD/YYYY or MM/DD/YY</option>
-                        <option value={DATE_FORMATS.YMD_DASH}>YYYY-MM-DD</option>
-                        <option value={DATE_FORMATS.DMY_DOT}>DD.MM.YYYY or DD.MM.YY</option>
-                        <option value={DATE_FORMATS.YMD_SLASH}>YYYY/MM/DD</option>
+
+                        {FORMAT_OPTIONS.date.map((option) => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
                     </select>
+
+                    <FormatDetectionInfo field="date" detection={detection?.date} />
                 </div>
 
                 <div className="data-formats-field">
@@ -61,12 +136,15 @@ export default function DataFormatSettings({ formats, onChange, disabled = false
                         required
                     >
                         <option value="">Select amount format</option>
-                        <option value={AMOUNT_FORMATS.DOT}>1234.56</option>
-                        <option value={AMOUNT_FORMATS.US}>1,234.56</option>
-                        <option value={AMOUNT_FORMATS.EU_DOT}>1.234,56</option>
-                        <option value={AMOUNT_FORMATS.EU_SPACE}>1 234,56</option>
-                        <option value={AMOUNT_FORMATS.COMMA}>1234,56</option>
+
+                        {FORMAT_OPTIONS.amount.map((option) => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
                     </select>
+
+                    <FormatDetectionInfo field="amount" detection={detection?.amount} />
                 </div>
 
                 <div className="data-formats-field">

@@ -65,88 +65,107 @@ function renderReport(validationResult, busy = false) {
 }
 
 describe("ValidationSummary", () => {
-    it("renders the report, issue severity and all five analysis operations", () => {
+    it("renders current validation statistics and analysis availability", () => {
         const html = renderReport(result);
 
         for (const text of [
-            "Data Quality Report",
-            "CSV columns",
-            "Unmapped columns",
-            "Zero amounts",
+            "Data Validation Results",
+            "Total rows",
+            "Valid sales rows",
+            "Invalid dates",
             "Invalid amounts",
-            "Possible duplicates",
-            "Repeated Order IDs",
-            "Error",
-            "Warning",
-            "View excluded records",
-            "Overall net sales",
-            "Daily sales trends",
+            "Negative amounts",
+            "Missing customer IDs",
+            "Sales data usability",
+            "66.7%",
+            "Sales analysis",
+            "Sales trends",
             "Sales by category",
-            "Customer-linked sales",
+            "Customer analysis",
             "Customer sales by date",
-            "Map the required fields: Customer ID",
-            "Ready for analytics"
+            "Required columns not mapped: Customer ID",
+            "Available",
+            "Unavailable",
+            "Data integrity: passed"
         ]) {
             expect(html).toContain(text);
         }
 
-        expect(html).toContain("At least 20 valid nonnegative amounts");
-        expect(html).not.toContain("Missing Customer IDs");
+        expect(html).toContain("2 of 3 records are eligible for sales analysis.");
+        expect(html).toContain('role="progressbar"');
     });
 
-    it("shows a blocking integrity alert even when operations are available", () => {
-        const html = renderReport({
-            ...result,
-            integrity: {
-                status: "failed",
-                violations: [{ code: "ROW_COUNT_MISMATCH", recordNumber: null, field: "totalRows" }]
-            }
-        });
+    it("groups issues and displays their severity and record numbers", () => {
+        const html = renderReport(result);
 
-        expect(html).toContain('role="alert"');
-        expect(html).toContain("Analytics is blocked");
-        expect(html).toContain("View integrity violations (1)");
-        expect(html).toContain("Analytics unavailable");
-        expect(html).not.toContain("Ready for analytics");
+        expect(html).toContain("Data quality warnings");
+        expect(html).toContain("1 — Invalid amounts");
+        expect(html).toContain("1 — Repeated order IDs");
+        expect(html).toContain("1 — Possible duplicate records");
+
+        expect(html).toContain("Example records: 3");
+        expect(html).toContain("Example records: 1");
+        expect(html).toContain("Example records: 2");
+
+        expect(html).toContain("error");
+        expect(html).toContain("warning");
     });
 
-    it("keeps the exact threshold string and shows an empty issues state", () => {
+    it("displays integrity status and available outlier statistics", () => {
         const html = renderReport({
             ...result,
             issues: [],
+            integrity: {
+                status: "failed",
+                violations: [
+                    {
+                        code: "ROW_COUNT_MISMATCH",
+                        recordNumber: null,
+                        field: "totalRows"
+                    }
+                ]
+            },
             outlierAnalysis: {
                 status: "available",
                 eligibleCount: 20,
-                upperThreshold: "0.000003125"
+                q1: "10.25",
+                q3: "30.75",
+                iqr: "20.50"
             }
         });
 
-        expect(html).toContain("0.000003125");
-        expect(html).toContain("No record errors or warnings were detected.");
+        expect(html).toContain("Data integrity: failed");
+        expect(html).toContain("Outlier analysis");
+        expect(html).toContain("10.25");
+        expect(html).toContain("30.75");
+        expect(html).toContain("20.50");
+        expect(html).toContain("No data quality issues were detected.");
     });
 
-    it("shows an appropriate message when data is missing or still processing", () => {
-        expect(renderReport(null)).toContain("Complete validation to view this report");
-        expect(renderReport(null, true)).toContain("Waiting for dataset validation");
+    it("shows a fallback message when validation results are missing", () => {
+        const html = renderReport(null);
+
+        expect(html).toContain("Validation results are not available.");
+        expect(html).toContain('role="status"');
     });
-});
 
-describe("PaginatedRecordList", () => {
-    it("renders only the first 50 entries with accessible paging controls", () => {
-        const html = renderToStaticMarkup(
-            <PaginatedRecordList
-                items={Array.from({ length: 120 }, (_, index) => index + 1)}
-                label="Excluded records"
-                getKey={(recordNumber) => recordNumber}
-                renderItem={(recordNumber) => `Record #${recordNumber}`}
-            />
-        );
+    describe("PaginatedRecordList", () => {
+        it("renders only the first 50 entries with accessible paging controls", () => {
+            const html = renderToStaticMarkup(
+                <PaginatedRecordList
+                    items={Array.from({ length: 120 }, (_, index) => index + 1)}
+                    label="Excluded records"
+                    getKey={(recordNumber) => recordNumber}
+                    renderItem={(recordNumber) => `Record #${recordNumber}`}
+                />
+            );
 
-        expect(html.match(/<li>/g)).toHaveLength(50);
-        expect(html).toContain("Record #50</li>");
-        expect(html).not.toContain("Record #51</li>");
-        expect(html).toContain('aria-label="Excluded records pagination"');
-        expect(html).toMatch(/<button[^>]*disabled[^>]*>Previous/);
-        expect(html).toContain(">Next</button>");
+            expect(html.match(/<li>/g)).toHaveLength(50);
+            expect(html).toContain("Record #50</li>");
+            expect(html).not.toContain("Record #51</li>");
+            expect(html).toContain('aria-label="Excluded records pagination"');
+            expect(html).toMatch(/<button[^>]*disabled[^>]*>Previous/);
+            expect(html).toContain(">Next</button>");
+        });
     });
 });

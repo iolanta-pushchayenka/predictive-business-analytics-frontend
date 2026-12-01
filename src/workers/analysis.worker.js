@@ -1,7 +1,11 @@
-import { parseCsv } from "../utils/parseCsv.js";
-import { calculateEda } from "../utils/calculateEda.js";
-import { profileDataset } from "../utils/profileDataset.js";
-import { validateMapping, validateDataset } from "../utils/validateDataset.js";
+import {
+    parseCsv,
+    calculateEda,
+    profileDataset,
+    validateMapping,
+    validateDataset,
+    detectDataFormats
+} from "analytics-core";
 
 // Execute a supported analysis task inside the Web Worker.
 async function executeTask(type, payload) {
@@ -27,6 +31,16 @@ async function executeTask(type, payload) {
 
             // Normalize, validate, and prepare analysis results.
             return validateDataset(rows, columns, mapping, formats);
+        }
+
+        case "DETECT_FORMATS": {
+            const { rows, columns, mapping } = payload;
+
+            // Check column mapping before detecting data formats.
+            validateMapping(columns, mapping);
+
+            // Evaluate supported date and amount formats.
+            return detectDataFormats(rows, mapping);
         }
 
         case "CALCULATE_EDA":

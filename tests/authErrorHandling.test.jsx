@@ -113,42 +113,52 @@ describe("restored authentication", () => {
     });
 
     it("removes a session rejected with 401 and redirects to login", async () => {
-        fetchMock.mockResolvedValue(apiResponse(401, { error: "Invalid or expired authentication token" }));
+        fetchMock.mockResolvedValue(
+            apiResponse(401, { error: "Invalid or expired authentication token" })
+        );
         renderProtectedRoute();
 
         await screen.findByRole("heading", { name: "Login page" });
         expect(sessionStorage.getItem(storageKey)).toBeNull();
     });
 
-    it.each(["network", "server"])("keeps credentials after a temporary %s failure", async (failure) => {
-        if (failure === "network") {
-            fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-        } else {
-            fetchMock.mockResolvedValue(apiResponse(503, {}));
+    it.each(["network", "server"])(
+        "keeps credentials after a temporary %s failure",
+        async (failure) => {
+            if (failure === "network") {
+                fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+            } else {
+                fetchMock.mockResolvedValue(apiResponse(503, {}));
+            }
+
+            renderProtectedRoute();
+
+            await screen.findByRole("heading", { name: "Private page" });
+            expect(sessionStorage.getItem(storageKey)).toBe(JSON.stringify(restoredAuth));
         }
+    );
 
-        renderProtectedRoute();
+    it.each(["Log in", "Register"])(
+        "keeps a new session after a stale 401 during %s",
+        async (label) => {
+            const pending = Promise.withResolvers();
+            fetchMock
+                .mockReturnValueOnce(pending.promise)
+                .mockResolvedValueOnce(apiResponse(200, freshAuth));
+            renderProtectedRoute();
 
-        await screen.findByRole("heading", { name: "Private page" });
-        expect(sessionStorage.getItem(storageKey)).toBe(JSON.stringify(restoredAuth));
-    });
+            fireEvent.click(screen.getByRole("button", { name: label }));
+            await screen.findByRole("heading", { name: "Private page" });
+            await act(async () => {
+                pending.resolve(apiResponse(401, {}));
+            });
 
-    it.each(["Log in", "Register"])("keeps a new session after a stale 401 during %s", async (label) => {
-        const pending = Promise.withResolvers();
-        fetchMock.mockReturnValueOnce(pending.promise).mockResolvedValueOnce(apiResponse(200, freshAuth));
-        renderProtectedRoute();
+            expect(sessionStorage.getItem(storageKey)).toBe(JSON.stringify(freshAuth));
+            expect(screen.getByRole("heading", { name: "Private page" })).toBeTruthy();
 
-        fireEvent.click(screen.getByRole("button", { name: label }));
-        await screen.findByRole("heading", { name: "Private page" });
-        await act(async () => {
-            pending.resolve(apiResponse(401, {}));
-        });
-
-        expect(sessionStorage.getItem(storageKey)).toBe(JSON.stringify(freshAuth));
-        expect(screen.getByRole("heading", { name: "Private page" })).toBeTruthy();
-
-        fireEvent.click(screen.getByRole("button", { name: "Log out" }));
-        await screen.findByRole("heading", { name: "Login page" });
-        expect(sessionStorage.getItem(storageKey)).toBeNull();
-    });
+            fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+            await screen.findByRole("heading", { name: "Login page" });
+            expect(sessionStorage.getItem(storageKey)).toBeNull();
+        }
+    );
 });

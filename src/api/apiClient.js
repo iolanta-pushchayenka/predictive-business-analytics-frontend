@@ -81,7 +81,7 @@ export async function apiRequest(endpoint, options = {}) {
             const fallback = httpErrorMessages[status >= 500 ? 500 : status];
             const message = userFacingApiErrors[status]?.includes(data?.error)
                 ? data.error
-                : fallback ?? "The request failed. Please try again.";
+                : (fallback ?? "The request failed. Please try again.");
 
             throw new ApiError(message, status);
         }
