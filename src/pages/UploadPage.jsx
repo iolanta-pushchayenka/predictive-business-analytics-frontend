@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "../components/ui/Button";
 
 import ValidationSummary from "../components/upload/ValidationSummary";
+import ProcessingModeSelector from "../components/upload/ProcessingModeSelector";
 
 // Build the CSV preparation wizard from reusable components
 export default function UploadPage() {
@@ -116,6 +117,12 @@ export default function UploadPage() {
             {upload.currentStep === 4 && (
                 <>
                     <ValidationSummary validationResult={upload.validationResult} />
+
+                    <ProcessingModeSelector
+                        value={upload.processingMode}
+                        onChange={upload.handleProcessingModeChange}
+                        disabled={upload.processing}
+                    />
 
                     <div className="upload-actions upload-actions--between">
                         <Button

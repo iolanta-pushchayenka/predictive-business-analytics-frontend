@@ -29,6 +29,7 @@ export function useCsvUpload() {
     const [formats, setFormats] = useState({ ...initialFormats });
     const [formatDetection, setFormatDetection] = useState(null);
     const [validationResult, setValidationResult] = useState(null);
+    const [processingMode, setProcessingMode] = useState("client");
 
     const operationIdRef = useRef(0);
     const processingRef = useRef(false);
@@ -55,6 +56,7 @@ export function useCsvUpload() {
         setFormats({ ...initialFormats });
         setFormatDetection(null);
         setValidationResult(null);
+        setProcessingMode("client");
 
         if (!selectedFile) return;
 
@@ -276,6 +278,15 @@ export function useCsvUpload() {
         setCurrentStep((step) => step - 1);
     }
 
+    // Update the selected analysis computation mode.
+    function handleProcessingModeChange(mode) {
+        if (mode !== "client" && mode !== "server") {
+            return;
+        }
+
+        setProcessingMode(mode);
+    }
+
     return {
         currentStep,
         file,
@@ -291,6 +302,7 @@ export function useCsvUpload() {
         formats,
         formatDetection,
         validationResult,
+        processingMode,
 
         // Share the same Worker with AnalysisPage.
         runTask,
@@ -302,6 +314,7 @@ export function useCsvUpload() {
         handleMappingChange,
         handleFormatChange,
         handleValidateDataset,
-        handleBack
+        handleBack,
+        handleProcessingModeChange
     };
 }

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 
 import { UploadContext } from "../context/UploadContext";
 
@@ -11,88 +11,33 @@ import AnalysisTabs from "../components/analytics/AnalysisTabs";
 import CorrelationMatrix from "../components/analytics/CorrelationMatrix.jsx";
 import SalesDistributionChart from "../components/analytics/SalesDistributionChart";
 
+import { useAuth } from "../hooks/useAuth";
+import { useEdaAnalysis } from "../hooks/useEdaAnalysis";
+
 import "../css/Analysis.css";
 
-// Display analytics calculated by the Web Worker.
+// Display EDA results calculated in the selected processing mode.
 export default function AnalysisPage() {
     const [activeTab, setActiveTab] = useState("eda");
 
     const upload = useContext(UploadContext);
+    const { token } = useAuth();
 
-    const result = upload?.validationResult;
+    // Run EDA through Web Worker or Backend depending on the selected mode.
+    const { eda, metrics, loading, error, retry } = useEdaAnalysis({
+        upload,
+        token
+    });
+
+    const validationResult = upload?.validationResult;
     const mapping = upload?.confirmedMapping;
-    const columns = upload?.columns;
-    const fullRows = upload?.fullRows;
-    const runTask = upload?.runTask;
+    const processingMode = upload?.processingMode;
 
-    const [edaState, setEdaState] = useState(null);
+    const modeLabel =
+        processingMode === "server" ? "Server-side processing" : "Client-side processing";
 
-    // Request EDA calculations when the validated dataset changes.
-
-    // Request EDA calculations when the validated dataset changes.
-    useEffect(() => {
-        if (!result || !mapping || !runTask) {
-            return;
-        }
-
-        let active = true;
-
-        // Execute EDA in the Worker and save the returned results.
-        async function loadEda() {
-            try {
-                const { result: edaResult } = await runTask("CALCULATE_EDA", {
-                    result,
-                    mapping,
-                    columns,
-                    fullRows
-                });
-
-                if (!active) return;
-
-                setEdaState({
-                    sourceResult: result,
-                    sourceMapping: mapping,
-                    sourceColumns: columns,
-                    sourceRows: fullRows,
-                    data: edaResult,
-                    error: ""
-                });
-            } catch (err) {
-                if (!active || err.name === "AbortError") {
-                    return;
-                }
-
-                setEdaState({
-                    sourceResult: result,
-                    sourceMapping: mapping,
-                    sourceColumns: columns,
-                    sourceRows: fullRows,
-                    data: null,
-                    error: err.message || "Failed to calculate analytics."
-                });
-            }
-        }
-
-        loadEda();
-
-        // Ignore responses from outdated requests.
-        return () => {
-            active = false;
-        };
-    }, [result, mapping, columns, fullRows, runTask]);
-
-    // Use only results belonging to the current dataset.
-    const edaIsCurrent =
-        edaState?.sourceResult === result &&
-        edaState?.sourceMapping === mapping &&
-        edaState?.sourceColumns === columns &&
-        edaState?.sourceRows === fullRows;
-
-    const eda = edaIsCurrent ? edaState.data : null;
-    const edaError = edaIsCurrent ? edaState.error : "";
-
-    // Show a message when no validated CSV is available.
-    if (!result || !mapping) {
+    // Show a message when no validated dataset is available.
+    if (!validationResult || !mapping) {
         return (
             <section className="analysis-page">
                 <h1>Analysis results</h1>
@@ -101,27 +46,37 @@ export default function AnalysisPage() {
         );
     }
 
-    // Display calculation errors instead of outdated results.
-    if (edaError) {
+    // Display errors returned by the Worker or Backend.
+    if (error) {
         return (
             <section className="analysis-page">
                 <h1>Analysis results</h1>
-                <p role="alert">{edaError}</p>
+
+                <p role="alert">{error}</p>
+
+                <button type="button" onClick={retry}>
+                    Try again
+                </button>
             </section>
         );
     }
 
-    // Wait for the Worker to finish EDA calculations.
-    if (!eda) {
+    // Wait until the selected computation environment finishes EDA.
+    if (loading || !eda) {
         return (
             <section className="analysis-page">
                 <h1>Analysis results</h1>
-                <p role="status">Calculating analytics...</p>
+
+                <p role="status">
+                    {processingMode === "server"
+                        ? "Calculating analytics on the server..."
+                        : "Calculating analytics in your browser..."}
+                </p>
             </section>
         );
     }
 
-    // Read the completed analytics returned by the Worker.
+    // Read the completed analytics from the shared result structure.
     const {
         totalRevenue,
         numberOfOrders,
@@ -140,8 +95,9 @@ export default function AnalysisPage() {
                 <h1>Analysis results</h1>
 
                 <p className="analysis-description">
-                    Prepared from {result.report.totalRows.toLocaleString()} records
-                    {" · "}Client-side processing
+                    Prepared from {validationResult.report.totalRows.toLocaleString()} records
+                    {" · "}
+                    {modeLabel}
                 </p>
             </header>
 
@@ -184,6 +140,10 @@ export default function AnalysisPage() {
 
                         <CorrelationMatrix data={correlationAnalysis} />
                     </div>
+
+                    {metrics && (
+                        <p className="analysis-description">Processing mode: {modeLabel}</p>
+                    )}
                 </div>
             )}
 
