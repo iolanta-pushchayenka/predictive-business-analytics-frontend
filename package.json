@@ -14,7 +14,7 @@
     },
     "dependencies": {
         "@fontsource/inter": "^5.3.0",
-        "analytics-core": "github:iolanta-pushchayenka/analytics-core#167cb01",
+        "analytics-core": "https://codeload.github.com/iolanta-pushchayenka/analytics-core/tar.gz/167cb01bea2e7aebe0a5870005016d0268b44288",
         "lucide-react": "^1.78.0",
         "papaparse": "^5.7.1",
         "react": "^19.3.1",
