@@ -1,0 +1,80 @@
+.forecast-results {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+    width: 100%;
+}
+
+.forecast-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.forecast-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #eae5f2;
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+
+.forecast-kpi h3 {
+    margin: 0;
+    color: #3e3949;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.forecast-kpi__value {
+    margin: 0;
+    color: #7950a3;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.forecast-kpi__description {
+    color: #686071;
+    font-size: 12px;
+    line-height: 17px;
+}
+
+.forecast-results__note {
+    margin: 0;
+    color: #8b8596;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .forecast-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .forecast-results {
+        gap: 20px;
+    }
+
+    .forecast-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .forecast-kpi {
+        padding: 18px;
+    }
+
+    .forecast-kpi__value {
+        font-size: 25px;
+    }
+}

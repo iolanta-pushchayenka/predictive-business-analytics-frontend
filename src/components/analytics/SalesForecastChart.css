@@ -1,0 +1,144 @@
+.sales-forecast-chart {
+    --forecast-gap-color: #c9afea;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: 100%;
+    min-width: 0;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #eae5f2;
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+
+.sales-forecast-chart__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sales-forecast-chart__heading h3 {
+    margin: 0;
+    color: #3e3949;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 18px;
+}
+
+.sales-forecast-chart__heading p {
+    margin: 0;
+    color: #8b8596;
+    font-size: 12px;
+    line-height: 15px;
+}
+
+.sales-forecast-chart__plot {
+    width: 100%;
+    min-width: 0;
+}
+
+.sales-forecast-chart__plot svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.forecast-grid-line {
+    stroke: #f0edf5;
+    stroke-width: 1;
+}
+
+.forecast-axis-text {
+    fill: #8b8596;
+    font-size: 12px;
+    font-family: Inter, sans-serif;
+}
+
+.forecast-boundary {
+    stroke: #ddd5e9;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+}
+
+.forecast-actual-line {
+    fill: none;
+    stroke: #7c4bc4;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.forecast-gap-line {
+    fill: none;
+    stroke: var(--forecast-gap-color);
+    stroke-width: 2;
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+}
+
+.forecast-predicted-line {
+    fill: none;
+    stroke: #9b70d9;
+    stroke-width: 2.5;
+    stroke-dasharray: 7 5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.sales-forecast-chart__legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    color: #8b8596;
+    font-size: 11px;
+}
+
+.sales-forecast-chart__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sales-forecast-chart__legend i {
+    display: inline-block;
+    width: 18px;
+    height: 0;
+    border-top: 2px solid;
+}
+
+.forecast-legend-actual {
+    border-color: #7c4bc4;
+}
+
+.sales-forecast-chart__legend .forecast-legend-gap {
+    height: 2px;
+    border: 0;
+    background: repeating-linear-gradient(
+        to right,
+        var(--forecast-gap-color) 0 2px,
+        transparent 2px 7px
+    );
+}
+
+.forecast-legend-predicted {
+    border-color: #9b70d9;
+    border-top-style: dashed !important;
+}
+
+@media (max-width: 768px) {
+    .sales-forecast-chart {
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .sales-forecast-chart__plot {
+        overflow-x: auto;
+    }
+
+    .sales-forecast-chart__plot svg {
+        min-width: 560px;
+    }
+}

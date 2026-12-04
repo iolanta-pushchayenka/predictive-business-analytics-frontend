@@ -1,16 +1,46 @@
-# React + Vite
+﻿# Predictive Business Analytics Platform — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This React and Vite application lets you upload a sales CSV, map and validate its columns, explore sales metrics and charts, and generate a seven-day revenue forecast.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+You need Node.js 22, npm, Git, and a running backend API. For backend setup, use the [backend README](https://github.com/iolanta-pushchayenka/predictive-business-analytics-backend/blob/docs/backend-api-update/README.md).
 
-## React Compiler
+From the root of this frontend repository, install dependencies.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm ci
+```
 
-## Expanding the ESLint configuration
+Create a `.env.local` file in the frontend root and set the API base URL. For a backend running locally on port 3000, use the following value.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```dotenv
+VITE_API_URL=http://localhost:3000/api
+```
+
+If you use another backend instance, set its URL with the `/api` suffix. Restart Vite after changing `.env.local`.
+
+```bash
+npm run dev -- --port 5173 --strictPort
+```
+
+Open the app, register or sign in, and upload a sales CSV. Confirm the date and revenue columns and their formats, validate the file, then select **Continue to Analysis**. Open **Sales Forecasts** to generate a forecast from a CSV with enough daily sales history. [Local frontend](http://localhost:5173)
+
+## Troubleshooting
+
+If `npm ci` fails because Git cannot fetch `analytics-core` over SSH, retry over HTTPS. Run this command in Bash or Git Bash.
+
+```bash
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.https://github.com/.insteadOf GIT_CONFIG_VALUE_0=ssh://git@github.com/ npm ci
+```
+
+If PowerShell blocks `npm.ps1`, use `npm.cmd`.
+
+## Frontend checks
+
+```bash
+npm run lint
+npm run format:check
+npm test
+npm run build
+```

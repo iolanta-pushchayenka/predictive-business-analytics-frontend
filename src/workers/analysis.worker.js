@@ -4,8 +4,12 @@ import {
     profileDataset,
     validateMapping,
     validateDataset,
-    detectDataFormats
+    detectDataFormats,
+    runForecast,
+    selectAnalysisRows
 } from "analytics-core";
+
+import { buildDailyRevenue } from "../utils/buildDailyRevenue.js";
 
 // Execute a supported analysis task inside the Web Worker.
 async function executeTask(type, payload) {
@@ -45,6 +49,36 @@ async function executeTask(type, payload) {
 
         case "CALCULATE_EDA":
             return calculateEda(payload);
+
+        case "CALCULATE_FORECAST": {
+            const { rows, columns, mapping, formats } = payload;
+
+            // Validate and normalize the dataset using the shared preparation pipeline.
+            const preparedDataset = validateDataset(rows, columns, mapping, formats);
+
+            // Select records eligible for daily sales forecasting.
+            const { rows: forecastRows } = selectAnalysisRows(preparedDataset, "dailySalesTrends");
+
+            // Run the forecasting model using the same library as the backend.
+            const forecast = runForecast(forecastRows);
+
+            return {
+                forecast,
+                validation: preparedDataset
+            };
+        }
+
+        case "BUILD_FORECAST_HISTORY": {
+            const { rows, columns, mapping, formats } = payload;
+
+            // Prepare the same eligible sales records used for forecasting.
+            const preparedDataset = validateDataset(rows, columns, mapping, formats);
+
+            const { rows: salesRows } = selectAnalysisRows(preparedDataset, "dailySalesTrends");
+
+            // Aggregate actual revenue for the forecast chart.
+            return buildDailyRevenue(salesRows);
+        }
 
         default:
             throw new Error(`Unknown analysis task: ${String(type)}`);
