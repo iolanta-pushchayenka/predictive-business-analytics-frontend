@@ -10,6 +10,7 @@ import SalesByCategoryChart from "../components/analytics/SalesByCategoryChart.j
 import AnalysisTabs from "../components/analytics/AnalysisTabs";
 import CorrelationMatrix from "../components/analytics/CorrelationMatrix.jsx";
 import SalesDistributionChart from "../components/analytics/SalesDistributionChart";
+import ForecastResults from "../components/analytics/ForecastResults.jsx";
 
 import { useAuth } from "../hooks/useAuth";
 import { useEdaAnalysis } from "../hooks/useEdaAnalysis";
@@ -147,12 +148,7 @@ export default function AnalysisPage() {
                 </div>
             )}
 
-            {activeTab === "forecasts" && (
-                <section className="analysis-empty-section">
-                    <h2>Sales Forecasts</h2>
-                    <p>Sales forecasting is not available yet.</p>
-                </section>
-            )}
+            {activeTab === "forecasts" && <ForecastResults upload={upload} token={token} />}
 
             {activeTab === "segmentation" && (
                 <section className="analysis-empty-section">
