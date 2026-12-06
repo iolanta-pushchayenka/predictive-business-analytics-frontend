@@ -6,7 +6,8 @@ import {
     validateDataset,
     detectDataFormats,
     runForecast,
-    selectAnalysisRows
+    selectAnalysisRows,
+    runSegmentation
 } from "analytics-core";
 
 import { buildDailyRevenue } from "../utils/buildDailyRevenue.js";
@@ -64,6 +65,30 @@ async function executeTask(type, payload) {
 
             return {
                 forecast,
+                validation: preparedDataset
+            };
+        }
+
+        case "CALCULATE_SEGMENTATION": {
+            const { rows, columns, mapping, formats, options } = payload;
+
+            // Validate and prepare CSV records using the shared library.
+            const preparedDataset = validateDataset(rows, columns, mapping, formats);
+
+            // Customer segmentation requires customer and order identifiers.
+            if (!mapping.customerId || !mapping.orderId) {
+                throw new Error("Customer ID and Order ID columns are required for segmentation.");
+            }
+
+            // Run RFM segmentation and K-means entirely in the browser.
+            const segmentation = runSegmentation(
+                preparedDataset.preparedRows,
+                mapping,
+                options ?? {}
+            );
+
+            return {
+                segmentation,
                 validation: preparedDataset
             };
         }

@@ -1,0 +1,422 @@
+.segmentation-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+    padding: 24px;
+    background: #faf8ff;
+    font-family: "Inter", sans-serif;
+}
+
+/* Segmentation settings */
+.segmentation-controls {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.segmentation-control-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.segmentation-control-field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #3e3949;
+}
+
+.segmentation-control-field select {
+    min-width: 180px;
+    padding: 10px 12px;
+    border: 1px solid #eae5f2;
+    border-radius: 9px;
+    background: #fff;
+    color: #3e3949;
+    font: inherit;
+    font-size: 13px;
+}
+
+.segmentation-control-field select:focus-visible {
+    outline: 2px solid #7950a3;
+    outline-offset: 2px;
+}
+
+/* Selected K and quality information */
+.segmentation-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    align-items: center;
+    font-size: 12px;
+    color: #8b8596;
+}
+
+.segmentation-meta strong {
+    color: #3e3949;
+    font-weight: 600;
+}
+
+.segmentation-status {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #eae5f2;
+    border-radius: 14px;
+    color: #3e3949;
+}
+
+.segmentation-status button {
+    margin-top: 10px;
+    padding: 9px 16px;
+    color: #fff;
+    background: #7950a3;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* Scatter plot container */
+.segmentation-chart-card {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #eae5f2;
+    border-radius: 14px;
+}
+
+.segmentation-chart-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.segmentation-chart-heading h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #3e3949;
+}
+
+.segmentation-chart-heading p {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: #8b8596;
+}
+
+.segmentation-chart-container {
+    width: 100%;
+    min-width: 0;
+}
+
+.segmentation-chart-container svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.segmentation-grid-line {
+    stroke: #f0edf5;
+    stroke-width: 1;
+}
+
+.segmentation-tick,
+.segmentation-axis-title {
+    fill: #8b8596;
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.segmentation-point {
+    cursor: help;
+    transition:
+        stroke-width 0.15s ease,
+        fill-opacity 0.15s ease;
+}
+
+.segmentation-point:hover {
+    stroke: #3e3949;
+    stroke-width: 1.5;
+    fill-opacity: 1;
+}
+
+.segmentation-point:hover {
+    stroke: #3e3949;
+    stroke-width: 1.5;
+    fill-opacity: 1;
+}
+
+/* Cluster legend */
+.segmentation-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+}
+
+.segmentation-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #8b8596;
+}
+
+.segmentation-color-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+}
+
+/* Segment profile cards */
+.segmentation-profiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 24px;
+}
+
+.segmentation-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #eae5f2;
+    border-radius: 14px;
+}
+
+.segmentation-profile-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.segmentation-profile-heading h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #3e3949;
+}
+
+.segmentation-profile-count {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.segmentation-profile-count > strong {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #3e3949;
+}
+
+.segmentation-profile-count > span {
+    font-size: 11px;
+    color: #8b8596;
+}
+
+.segmentation-profile-averages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.segmentation-profile-averages > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.segmentation-profile-averages span {
+    font-size: 11px;
+    color: #8b8596;
+}
+
+.segmentation-profile-averages strong {
+    font-size: 14px;
+    font-weight: 500;
+    color: #3e3949;
+}
+
+.segmentation-profile-description {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid #f0edf5;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #716b7d;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .segmentation-content {
+        padding: 16px;
+        gap: 18px;
+    }
+
+    .segmentation-chart-card,
+    .segmentation-profile {
+        padding: 18px;
+    }
+
+    .segmentation-profiles {
+        gap: 16px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .segmentation-content {
+        padding: 12px;
+    }
+
+    .segmentation-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .segmentation-control-field,
+    .segmentation-control-field select {
+        width: 100%;
+    }
+
+    .segmentation-chart-card {
+        padding: 14px;
+        gap: 16px;
+    }
+
+    .segmentation-profile {
+        padding: 18px;
+    }
+
+    .segmentation-meta {
+        gap: 8px 16px;
+    }
+}
+
+/* Keep long segment names readable. */
+.segmentation-legend-item {
+    max-width: 100%;
+    line-height: 1.5;
+}
+
+.segmentation-legend-item > span:last-child {
+    overflow-wrap: anywhere;
+}
+
+.segmentation-profile-heading h3 {
+    overflow-wrap: anywhere;
+}
+
+/* KPI cards based on the Sales Forecast layout. */
+.segmentation-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.segmentation-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #eae5f2;
+    border-radius: 14px;
+}
+
+.segmentation-summary-card h3 {
+    margin: 0;
+    color: #3e3949;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.segmentation-summary-card > strong {
+    color: #7950a3;
+    font-size: clamp(24px, 2.5vw, 36px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.segmentation-summary-card > p {
+    margin: 0;
+    color: #8b8596;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.segmentation-summary-card .segmentation-summary-text {
+    font-size: 20px;
+}
+
+/* Place selection controls in the chart header. */
+.segmentation-chart-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.segmentation-chart-topbar .segmentation-controls {
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+.segmentation-chart-topbar .segmentation-control-field select {
+    min-width: 160px;
+}
+
+.segmentation-controls-container {
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 1100px) {
+    .segmentation-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .segmentation-chart-topbar {
+        flex-direction: column;
+    }
+
+    .segmentation-chart-topbar .segmentation-controls {
+        justify-content: flex-start;
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .segmentation-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .segmentation-summary-card {
+        padding: 18px;
+    }
+
+    .segmentation-chart-topbar .segmentation-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .segmentation-chart-topbar .segmentation-control-field,
+    .segmentation-chart-topbar .segmentation-control-field select {
+        width: 100%;
+    }
+}
