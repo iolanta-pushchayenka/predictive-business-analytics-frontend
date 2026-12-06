@@ -1,26 +1,30 @@
 import { useId, useMemo } from "react";
+import {
+    CartesianGrid,
+    Line,
+    LineChart,
+    ReferenceLine,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis
+} from "recharts";
 import "./SalesForecastChart.css";
 
-const WIDTH = 1000;
-const HEIGHT = 260;
-const LEFT = 76;
-const RIGHT = 16;
-const TOP = 16;
-const BOTTOM = 36;
 const DAY_MS = 86_400_000;
 
+const ACTUAL_COLOR = "#7950A3";
+const FORECAST_COLOR = "#9B70D9";
+const GAP_COLOR = "#B8A8CD";
+
+// Convert an ISO date to a numeric calendar day.
 function toCalendarDay(date) {
     return Date.parse(`${date}T00:00:00Z`) / DAY_MS;
 }
 
-// Convert numeric values to coordinates inside the chart.
-function buildPath(points, xScale, yScale) {
-    return points
-        .map((point, index) => {
-            const command = index === 0 ? "M" : "L";
-            return `${command} ${xScale(point.day)} ${yScale(point.value)}`;
-        })
-        .join(" ");
+// Convert a numeric calendar day back to a readable date.
+function formatDate(day) {
+    return new Date(day * DAY_MS).toISOString().slice(0, 10);
 }
 
 // Format chart axis values without assuming a currency.
@@ -31,11 +35,60 @@ function formatAxisValue(value) {
     }).format(value);
 }
 
+// Format exact revenue values for the tooltip.
+function formatRevenue(value) {
+    return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 2
+    }).format(value);
+}
+
+// Display the actual or predicted value under the cursor.
+function ForecastTooltip({ active, payload, label, lastActualDay }) {
+    if (!active || !payload?.length || !Number.isFinite(label)) {
+        return null;
+    }
+
+    const values = payload.filter(
+        (item) =>
+            Number.isFinite(item.value) &&
+            (String(item.dataKey).startsWith("actual") ||
+                (item.dataKey === "forecast" && label > lastActualDay))
+    );
+
+    if (values.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className="forecast-custom-tooltip">
+            <strong>{formatDate(label)}</strong>
+
+            {values.map((item) => {
+                const isForecast = item.dataKey === "forecast";
+
+                return (
+                    <p key={item.dataKey}>
+                        <span
+                            className="forecast-tooltip-dot"
+                            style={{
+                                backgroundColor: isForecast ? FORECAST_COLOR : ACTUAL_COLOR
+                            }}
+                        />
+                        {isForecast ? "Forecast" : "Actual"}:{" "}
+                        <strong>{formatRevenue(item.value)}</strong>
+                    </p>
+                );
+            })}
+        </div>
+    );
+}
+
 // Display actual daily revenue and the next seven forecast values.
 export default function SalesForecastChart({ historicalPoints = [], forecastPoints = [] }) {
     const titleId = useId();
 
     const chart = useMemo(() => {
+        // Keep the last 21 valid historical observations.
         const actual = historicalPoints
             .filter((point) => point?.date && Number.isFinite(point.dailyRevenue))
             .map((point) => ({
@@ -55,73 +108,108 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
             .filter((point) => Number.isFinite(point.day))
             .sort((a, b) => a.day - b.day);
 
-        if (!actual.length || !predicted.length) return null;
+        if (!actual.length || !predicted.length) {
+            return null;
+        }
 
-        const all = [...actual, ...predicted];
-        const values = all.map((point) => point.value);
+        const lastActual = actual.at(-1);
 
-        const min = Math.min(0, ...values);
-        const max = Math.max(0, ...values);
-        const padding = Math.max((max - min) * 0.1, 1);
-
-        const yMin = min < 0 ? min - padding : 0;
-        const yMax = max + padding;
-
-        const plotWidth = WIDTH - LEFT - RIGHT;
-        const plotHeight = HEIGHT - TOP - BOTTOM;
-
-        const firstDay = Math.min(actual[0].day, predicted[0].day);
-        const lastDay = Math.max(actual.at(-1).day, predicted.at(-1).day);
-        const xScale = (day) =>
-            LEFT + ((day - firstDay) / Math.max(lastDay - firstDay, 1)) * plotWidth;
-
-        const yScale = (value) => TOP + ((yMax - value) / (yMax - yMin)) * plotHeight;
-
+        // Separate consecutive observations into continuous runs.
         const observedRuns = [[actual[0]]];
         const gaps = [];
 
         for (let index = 1; index < actual.length; index += 1) {
             const previous = actual[index - 1];
-            const point = actual[index];
+            const current = actual[index];
 
-            if (point.day - previous.day > 1) {
-                gaps.push([previous, point]);
-                observedRuns.push([point]);
+            if (current.day - previous.day > 1) {
+                gaps.push([previous, current]);
+                observedRuns.push([current]);
             } else {
-                observedRuns.at(-1).push(point);
+                observedRuns.at(-1).push(current);
             }
         }
 
-        // Connect the future line to the last observed revenue.
-        const lastActual = actual.at(-1);
-        const forecastSeries = [lastActual, ...predicted];
+        // Join the forecast to the last observed value.
+        const futurePoints = predicted.filter((point) => point.day > lastActual.day);
 
-        const ticks = Array.from({ length: 5 }, (_, index) => {
-            const value = yMin + ((yMax - yMin) * index) / 4;
+        if (!futurePoints.length) {
+            return null;
+        }
 
-            return {
-                value,
-                y: yScale(value)
-            };
+        const forecastSeries = [lastActual, ...futurePoints];
+
+        // Build one shared timeline for all chart series.
+        const rowsByDay = new Map();
+
+        function getRow(day) {
+            if (!rowsByDay.has(day)) {
+                rowsByDay.set(day, { day });
+            }
+
+            return rowsByDay.get(day);
+        }
+
+        // Keep each continuous historical run independent.
+        observedRuns.forEach((run, index) => {
+            const key = `actual${index}`;
+
+            run.forEach((point) => {
+                getRow(point.day)[key] = point.value;
+            });
         });
 
-        const labelStep = Math.ceil((lastDay - firstDay + 1) / 8);
-        const labels = [];
-        for (let day = firstDay; day < lastDay; day += labelStep) {
-            labels.push(day);
-        }
-        labels.push(lastDay);
+        // Each missing-date gap is a separate dashed line.
+        gaps.forEach((gap, index) => {
+            const key = `gap${index}`;
 
-        const toPath = (series) => buildPath(series, xScale, yScale);
+            gap.forEach((point) => {
+                getRow(point.day)[key] = point.value;
+            });
+        });
+
+        // Forecast starts from the final historical observation.
+        forecastSeries.forEach((point) => {
+            getRow(point.day).forecast = point.value;
+        });
+
+        const data = [...rowsByDay.values()].sort((a, b) => a.day - b.day);
+
+        const allValues = [...actual, ...futurePoints].map((point) => point.value);
+
+        const min = Math.min(0, ...allValues);
+        const max = Math.max(0, ...allValues);
+        const padding = Math.max((max - min) * 0.1, 1);
+
+        const yMin = min < 0 ? min - padding : 0;
+        const yMax = max + padding;
+
+        const firstDay = actual[0].day;
+        const lastDay = futurePoints.at(-1).day;
+
+        // Show up to nine date labels on the horizontal axis.
+        const labelStep = Math.max(1, Math.ceil((lastDay - firstDay + 1) / 8));
+
+        const dateTicks = [];
+
+        for (let day = firstDay; day < lastDay; day += labelStep) {
+            dateTicks.push(day);
+        }
+
+        if (dateTicks.at(-1) !== lastDay) {
+            dateTicks.push(lastDay);
+        }
 
         return {
-            actualPath: observedRuns.map(toPath).join(" "),
-            gapPath: gaps.map(toPath).join(" "),
-            forecastPath: toPath(forecastSeries),
-            boundaryX: xScale(lastActual.day),
-            ticks,
-            labels,
-            xScale
+            data,
+            observedRuns,
+            gaps,
+            firstDay,
+            lastDay,
+            lastActualDay: lastActual.day,
+            yMin,
+            yMax,
+            dateTicks
         };
     }, [historicalPoints, forecastPoints]);
 
@@ -135,64 +223,117 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
     }
 
     return (
-        <section className="sales-forecast-chart">
+        <section className="sales-forecast-chart" aria-labelledby={titleId}>
             <div className="sales-forecast-chart__heading">
-                <h3>Sales Forecast</h3>
+                <h3 id={titleId}>Sales Forecast</h3>
                 <p>Actual vs predicted daily revenue</p>
             </div>
 
             <div className="sales-forecast-chart__plot">
-                <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={titleId}>
-                    <title id={titleId}>
-                        Historical daily revenue and seven-day sales forecast
-                    </title>
+                <ResponsiveContainer width="100%" height={260}>
+                    <LineChart
+                        data={chart.data}
+                        margin={{
+                            top: 16,
+                            right: 16,
+                            bottom: 8,
+                            left: 8
+                        }}
+                    >
+                        <CartesianGrid stroke="#EEE9F4" vertical={false} />
 
-                    {chart.ticks.map((tick) => (
-                        <g key={tick.value}>
-                            <line
-                                className="forecast-grid-line"
-                                x1={LEFT}
-                                x2={WIDTH - RIGHT}
-                                y1={tick.y}
-                                y2={tick.y}
+                        <XAxis
+                            dataKey="day"
+                            type="number"
+                            domain={[chart.firstDay, chart.lastDay]}
+                            ticks={chart.dateTicks}
+                            tickFormatter={(day) => formatDate(day).slice(5)}
+                            tick={{
+                                fill: "#8B8596",
+                                fontSize: 12
+                            }}
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={12}
+                            allowDataOverflow
+                        />
+
+                        <YAxis
+                            type="number"
+                            domain={[chart.yMin, chart.yMax]}
+                            tickFormatter={formatAxisValue}
+                            tick={{
+                                fill: "#8B8596",
+                                fontSize: 12
+                            }}
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={10}
+                            width={58}
+                            allowDataOverflow
+                        />
+
+                        <Tooltip
+                            content={<ForecastTooltip lastActualDay={chart.lastActualDay} />}
+                        />
+
+                        <ReferenceLine
+                            x={chart.lastActualDay}
+                            stroke="#C9BED9"
+                            strokeDasharray="4 4"
+                        />
+
+                        {/* Smooth historical lines: one per continuous run. */}
+                        {chart.observedRuns.map((_, index) => (
+                            <Line
+                                key={`actual-${index}`}
+                                dataKey={`actual${index}`}
+                                type="monotone"
+                                stroke={ACTUAL_COLOR}
+                                strokeWidth={2.5}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                dot={false}
+                                activeDot={{ r: 4 }}
+                                connectNulls={false}
+                                isAnimationActive={false}
+                                legendType="none"
                             />
-                            <text
-                                className="forecast-axis-text"
-                                x={LEFT - 12}
-                                y={tick.y + 4}
-                                textAnchor="end"
-                            >
-                                {formatAxisValue(tick.value)}
-                            </text>
-                        </g>
-                    ))}
+                        ))}
 
-                    <line
-                        className="forecast-boundary"
-                        x1={chart.boundaryX}
-                        x2={chart.boundaryX}
-                        y1={TOP}
-                        y2={HEIGHT - BOTTOM}
-                    />
+                        {/* Straight dashed connections across missing days. */}
+                        {chart.gaps.map((_, index) => (
+                            <Line
+                                key={`gap-${index}`}
+                                dataKey={`gap${index}`}
+                                type="linear"
+                                stroke={GAP_COLOR}
+                                strokeWidth={2}
+                                strokeDasharray="5 5"
+                                dot={false}
+                                activeDot={false}
+                                connectNulls
+                                isAnimationActive={false}
+                                legendType="none"
+                            />
+                        ))}
 
-                    <path className="forecast-actual-line" d={chart.actualPath} />
-
-                    {chart.gapPath && <path className="forecast-gap-line" d={chart.gapPath} />}
-
-                    <path className="forecast-predicted-line" d={chart.forecastPath} />
-
-                    {chart.labels.map((day) => (
-                        <text
-                            key={day}
-                            className="forecast-axis-text"
-                            x={chart.xScale(day)}
-                            y={HEIGHT - 12}
-                            textAnchor="middle"
-                        >
-                            {new Date(day * DAY_MS).toISOString().slice(5, 10)}
-                        </text>
-                    ))}
-                </svg>
+                        {/* Smooth seven-day forecast. */}
+                        <Line
+                            dataKey="forecast"
+                            type="monotone"
+                            stroke={FORECAST_COLOR}
+                            strokeWidth={2.5}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            dot={false}
+                            activeDot={{ r: 4 }}
+                            connectNulls={false}
+                            isAnimationActive={false}
+                            legendType="none"
+                        />
+                    </LineChart>
+                </ResponsiveContainer>
             </div>
 
             <div className="sales-forecast-chart__legend">
@@ -200,10 +341,12 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
                     <i className="forecast-legend-actual" />
                     Actual
                 </span>
+
                 <span>
                     <i className="forecast-legend-gap" />
                     Missing data gap
                 </span>
+
                 <span>
                     <i className="forecast-legend-predicted" />
                     Forecast

@@ -14,7 +14,7 @@
     },
     "dependencies": {
         "@fontsource/inter": "^5.3.0",
-        "analytics-core": "github:iolanta-pushchayenka/analytics-core#4b7028f50d7797fdee62f4eb16769a2f8a53b976",
+        "analytics-core": "github:iolanta-pushchayenka/analytics-core#main",
         "lucide-react": "^1.78.0",
         "papaparse": "^5.7.1",
         "react": "^19.3.1",

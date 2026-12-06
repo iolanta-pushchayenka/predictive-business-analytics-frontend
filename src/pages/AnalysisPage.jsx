@@ -11,6 +11,7 @@ import AnalysisTabs from "../components/analytics/AnalysisTabs";
 import CorrelationMatrix from "../components/analytics/CorrelationMatrix.jsx";
 import SalesDistributionChart from "../components/analytics/SalesDistributionChart";
 import ForecastResults from "../components/analytics/ForecastResults.jsx";
+import SegmentationResults from "../components/analytics/SegmentationResults.jsx";
 
 import { useAuth } from "../hooks/useAuth";
 import { useEdaAnalysis } from "../hooks/useEdaAnalysis";
@@ -150,12 +151,7 @@ export default function AnalysisPage() {
 
             {activeTab === "forecasts" && <ForecastResults upload={upload} token={token} />}
 
-            {activeTab === "segmentation" && (
-                <section className="analysis-empty-section">
-                    <h2>Customer Segmentation</h2>
-                    <p>Customer segmentation is not available yet.</p>
-                </section>
-            )}
+            {activeTab === "segmentation" && <SegmentationResults upload={upload} token={token} />}
         </section>
     );
 }
