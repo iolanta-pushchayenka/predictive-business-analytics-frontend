@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../api/apiClient.js";
 
 // Run EDA in the selected computation environment.
-export function useEdaAnalysis({ upload, token }) {
+export function useEdaAnalysis({ upload, token, enabled = true }) {
     const [eda, setEda] = useState(null);
     const [metrics, setMetrics] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -26,6 +26,8 @@ export function useEdaAnalysis({ upload, token }) {
 
     // Execute EDA when the Analysis page receives a validated dataset.
     useEffect(() => {
+        // Skip calculation until the analysis is enabled.
+        if (!enabled) return;
         let cancelled = false;
 
         // Start Client-side analysis using the existing Web Worker.
@@ -44,24 +46,6 @@ export function useEdaAnalysis({ upload, token }) {
                 }
             };
         }
-
-        // // Start Server-side analysis using the authenticated REST API.
-        // async function runServerEda() {
-        //     if (!token) {
-        //         throw new Error("Please sign in to use server-side processing.");
-        //     }
-
-        //     return apiRequest("/api/analyses/eda", {
-        //         method: "POST",
-        //         token,
-        //         body: {
-        //             rows: fullRows,
-        //             columns,
-        //             mapping: confirmedMapping,
-        //             formats
-        //         }
-        //     });
-        // }
 
         // Start Server-side analysis using the authenticated REST API.
         async function runServerEda() {
@@ -153,6 +137,7 @@ export function useEdaAnalysis({ upload, token }) {
             cancelled = true;
         };
     }, [
+        enabled,
         runTask,
         processingMode,
         validationResult,
