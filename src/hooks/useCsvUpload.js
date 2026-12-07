@@ -26,6 +26,8 @@ export function useCsvUpload() {
     const [previewLoading, setPreviewLoading] = useState(false);
     const [processing, setProcessing] = useState(false);
     const [fileVersion, setFileVersion] = useState(0);
+    // Identify changes that invalidate calculated analytics.
+    const [analysisVersion, setAnalysisVersion] = useState(0);
     const [formats, setFormats] = useState({ ...initialFormats });
     const [formatDetection, setFormatDetection] = useState(null);
     const [validationResult, setValidationResult] = useState(null);
@@ -43,6 +45,7 @@ export function useCsvUpload() {
         processingRef.current = false;
 
         setFileVersion((version) => version + 1);
+        setAnalysisVersion((version) => version + 1);
         setCurrentStep(1);
         setFile(null);
         setColumns([]);
@@ -178,6 +181,7 @@ export function useCsvUpload() {
 
             setInitialProfile(profile);
             setConfirmedMapping(mapping);
+            setAnalysisVersion((version) => version + 1);
             setFormatDetection(detection);
             setFormats(suggestedFormats);
             setValidationResult(null);
@@ -207,6 +211,7 @@ export function useCsvUpload() {
         setFormatDetection(null);
         setFormats({ ...initialFormats });
         setValidationResult(null);
+        setAnalysisVersion((version) => version + 1);
         setError("");
     }
 
@@ -220,6 +225,7 @@ export function useCsvUpload() {
         }
 
         setFormats(nextFormats);
+        setAnalysisVersion((version) => version + 1);
         setValidationResult(null);
         setError("");
     }
@@ -284,7 +290,11 @@ export function useCsvUpload() {
             return;
         }
 
-        setProcessingMode(mode);
+        // Invalidate results only when the mode actually changes.
+        if (mode !== processingMode) {
+            setProcessingMode(mode);
+            setAnalysisVersion((version) => version + 1);
+        }
     }
 
     return {
@@ -299,6 +309,7 @@ export function useCsvUpload() {
         previewLoading,
         processing,
         fileVersion,
+        analysisVersion,
         formats,
         formatDetection,
         validationResult,
