@@ -2,20 +2,32 @@
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+
 import SalesForecastChart from "../src/components/analytics/SalesForecastChart.jsx";
 
-// Mock Recharts to inspect chart data without depending on SVG layout in jsdom.
+// Mock Recharts to inspect chart data without SVG layout in jsdom.
 vi.mock("recharts", () => ({
     ResponsiveContainer: ({ children }) => <div data-testid="responsive-container">{children}</div>,
 
-    LineChart: ({ data, children }) => (
-        <div data-testid="line-chart" data-chart-data={JSON.stringify(data)}>
+    ComposedChart: ({ data, children }) => (
+        <div data-testid="composed-chart" data-chart-data={JSON.stringify(data)}>
             {children}
         </div>
     ),
 
     CartesianGrid: () => null,
 
+    // Represent actual sales and forecasts rendered through Area.
+    Area: ({ dataKey, type, connectNulls }) => (
+        <div
+            data-testid="chart-area"
+            data-key={dataKey}
+            data-type={type}
+            data-connect-nulls={String(connectNulls)}
+        />
+    ),
+
+    // Represent dashed connections across missing historical dates.
     Line: ({ dataKey, type, connectNulls, strokeDasharray }) => (
         <div
             data-testid="chart-line"
@@ -59,17 +71,20 @@ const forecastPoints = Array.from({ length: 7 }, (_, index) => ({
     predictedRevenue: 80 + index
 }));
 
-// Read the data passed to the mocked Recharts component.
+// Read the data passed to ComposedChart.
 function getChartData() {
-    return JSON.parse(screen.getByTestId("line-chart").dataset.chartData);
+    return JSON.parse(screen.getByTestId("composed-chart").dataset.chartData);
 }
 
-// Find chart lines by their data key.
-function getLine(key) {
-    return screen.getAllByTestId("chart-line").find((line) => line.dataset.key === key);
+// Find an Area or Line series by its data key.
+function getSeries(key) {
+    const areas = screen.queryAllByTestId("chart-area");
+    const lines = screen.queryAllByTestId("chart-line");
+
+    return [...areas, ...lines].find((series) => series.dataset.key === key);
 }
 
-// Verify calendar spacing, missing-day gaps, and forecast continuity.
+// Verify calendar spacing, missing days and forecast continuity.
 it("keeps calendar spacing across a missing day and anchors all seven forecast points", () => {
     render(
         <SalesForecastChart historicalPoints={historicalPoints} forecastPoints={forecastPoints} />
@@ -85,7 +100,7 @@ it("keeps calendar spacing across a missing day and anchors all seven forecast p
     const gaps = data.filter((row) => row.gap0 !== undefined);
     const forecast = data.filter((row) => row.forecast !== undefined);
 
-    // The historical data is divided into two continuous runs.
+    // Historical observations form two continuous runs.
     expect(actualRuns[0]).toHaveLength(2);
     expect(actualRuns[1]).toHaveLength(3);
 
@@ -93,10 +108,10 @@ it("keeps calendar spacing across a missing day and anchors all seven forecast p
     expect(gaps).toHaveLength(2);
     expect(gaps[1].day - gaps[0].day).toBe(2);
 
-    // Calendar spacing is based on actual days, not array positions.
+    // Calendar spacing uses actual days, not array positions.
     expect(actualRuns[0][1].day - actualRuns[0][0].day).toBe(1);
 
-    // Seven predictions plus the last actual observation.
+    // Forecast contains seven predictions and the final actual value.
     expect(forecast).toHaveLength(8);
 
     expect(forecast[0].forecast).toBe(70);
@@ -107,24 +122,28 @@ it("keeps calendar spacing across a missing day and anchors all seven forecast p
         expect(row.forecast).toBe(80 + index);
     });
 
-    // The boundary starts at the last historical observation.
+    // The reference line marks the last historical observation.
     const boundary = Number(screen.getByTestId("reference-line").dataset.x);
 
     expect(boundary).toBe(forecast[0].day);
 
-    // The horizontal axis uses a numeric calendar scale.
+    // The horizontal axis preserves the calendar domain.
     const xAxis = screen.getByTestId("x-axis");
 
     expect(xAxis.dataset.type).toBe("number");
+
     expect(JSON.parse(xAxis.dataset.domain)).toEqual([actualRuns[0][0].day, forecast.at(-1).day]);
 
-    // Missing-date connections remain separate dashed lines.
-    expect(getLine("gap0").dataset.dash).toBe("5 5");
-    expect(getLine("gap0").dataset.type).toBe("linear");
-    expect(getLine("gap0").dataset.connectNulls).toBe("true");
+    // Missing dates are connected by a dashed line.
+    const gapLine = getSeries("gap0");
+
+    expect(gapLine).toBeDefined();
+    expect(gapLine.dataset.dash).toBe("5 5");
+    expect(gapLine.dataset.type).toBe("basis");
+    expect(gapLine.dataset.connectNulls).toBe("true");
 });
 
-// Verify the Y-axis domain for positive-only and negative revenue.
+// Verify the Y-axis domain for positive and negative revenue.
 it.each([
     ["positive-only values", 25, 0],
     ["negative values", -25, -36.1]
@@ -140,43 +159,51 @@ it.each([
     );
 
     const yAxis = screen.getByTestId("y-axis");
+
     const [yMin, yMax] = JSON.parse(yAxis.dataset.domain);
 
-    // Positive revenue starts at zero; negative values remain visible.
+    // Positive-only revenue starts at zero.
+    // Negative values remain visible below zero.
     expect(yMin).toBeCloseTo(expectedMin);
     expect(yMax).toBeGreaterThan(86);
 
-    // Consecutive dates do not create missing-data gaps.
-    const lines = screen.getAllByTestId("chart-line");
+    // Consecutive historical dates do not create gap lines.
+    const lines = screen.queryAllByTestId("chart-line");
 
     expect(lines.some((line) => line.dataset.key.startsWith("gap"))).toBe(false);
 });
 
-// Verify smooth interpolation and the forecast boundary.
+// Verify the rendering types of actual, forecast and gap series.
 it("uses monotone curves for actual sales and forecasts", () => {
     render(
         <SalesForecastChart historicalPoints={historicalPoints} forecastPoints={forecastPoints} />
     );
 
-    const chart = screen.getByTestId("line-chart");
+    const chart = screen.getByTestId("composed-chart");
 
-    const actualLines = within(chart)
-        .getAllByTestId("chart-line")
-        .filter((line) => line.dataset.key.startsWith("actual"));
+    const actualAreas = within(chart)
+        .getAllByTestId("chart-area")
+        .filter((area) => area.dataset.key.startsWith("actual"));
 
-    const forecastLine = getLine("forecast");
-    const gapLine = getLine("gap0");
+    const forecastArea = getSeries("forecast");
+    const gapLine = getSeries("gap0");
 
-    // Observed sales and predictions use smooth curves.
-    actualLines.forEach((line) => {
-        expect(line.dataset.type).toBe("monotone");
-        expect(line.dataset.connectNulls).toBe("false");
+    // Observed sales are rendered as smooth Area curves.
+    expect(actualAreas).toHaveLength(2);
+
+    actualAreas.forEach((area) => {
+        expect(area.dataset.type).toBe("basis");
+        expect(area.dataset.connectNulls).toBe("false");
     });
 
-    expect(forecastLine.dataset.type).toBe("monotone");
-    expect(forecastLine.dataset.connectNulls).toBe("false");
+    // Forecast also uses a smooth Area curve.
+    expect(forecastArea).toBeDefined();
+    expect(forecastArea.dataset.type).toBe("basis");
+    expect(forecastArea.dataset.connectNulls).toBe("false");
 
-    // Missing-data gaps stay straight and dashed.
-    expect(gapLine.dataset.type).toBe("linear");
+    // Missing-date connections remain dashed Line series.
+    expect(gapLine).toBeDefined();
+    expect(gapLine.dataset.type).toBe("basis");
     expect(gapLine.dataset.dash).toBe("5 5");
+    expect(gapLine.dataset.connectNulls).toBe("true");
 });

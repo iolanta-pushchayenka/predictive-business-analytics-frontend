@@ -8,18 +8,18 @@ import KpiCard from "../components/analytics/KpiCard";
 import SalesDynamicsChart from "../components/analytics/SalesDynamicsChart";
 import SalesByCategoryChart from "../components/analytics/SalesByCategoryChart.jsx";
 import AnalysisTabs from "../components/analytics/AnalysisTabs";
-import CorrelationMatrix from "../components/analytics/CorrelationMatrix.jsx";
-import SalesDistributionChart from "../components/analytics/SalesDistributionChart";
 import ForecastResultsView from "../components/analytics/ForecastResultsView.jsx";
 import SegmentationResultsView from "../components/analytics/SegmentationResultsView.jsx";
 
 import { useAuth } from "../hooks/useAuth";
 import { useAnalysisExecution } from "../hooks/useAnalysisExecution.js";
+import BestSalesDays from "../components/analytics/BestSalesDays";
+import RevenueConcentrationChart from "../components/analytics/RevenueConcentrationChart";
 
 import "../css/Analysis.css";
 
 // Display completed EDA calculations without managing their execution.
-function EdaResults({ eda, metrics, modeLabel }) {
+function EdaResults({ eda }) {
     const {
         totalRevenue,
         numberOfOrders,
@@ -27,9 +27,12 @@ function EdaResults({ eda, metrics, modeLabel }) {
         uniqueCustomers,
         monthlyChanges,
         monthlySales,
+        dailySales,
         salesByCategory,
-        salesDistribution,
-        correlationAnalysis
+        monthlySalesByCategory,
+        dailySalesByCategory,
+        salesPerformanceHeatmap,
+        revenueConcentration
     } = eda;
 
     return (
@@ -61,13 +64,19 @@ function EdaResults({ eda, metrics, modeLabel }) {
             </div>
 
             <div className="analysis-charts-grid">
-                <SalesDynamicsChart data={monthlySales} />
-                <SalesByCategoryChart data={salesByCategory} />
-                <SalesDistributionChart data={salesDistribution} />
-                <CorrelationMatrix data={correlationAnalysis} />
+                <div className="analysis-charts-grid__wide">
+                    <SalesDynamicsChart monthlySales={monthlySales} dailySales={dailySales} />
+                </div>
+                <SalesByCategoryChart
+                    data={salesByCategory}
+                    monthlyData={monthlySalesByCategory}
+                    dailyData={dailySalesByCategory}
+                />
+                <RevenueConcentrationChart data={revenueConcentration} />
+                <div className="analysis-charts-grid__wide">
+                    <BestSalesDays data={salesPerformanceHeatmap} />
+                </div>
             </div>
-
-            {metrics && <p className="analysis-description">Processing mode: {modeLabel}</p>}
         </div>
     );
 }
@@ -95,7 +104,7 @@ export default function AnalysisPage() {
         setSegmentationK
     } = analysis;
 
-    const { eda, metrics, loading, error, retry } = edaResult;
+    const { eda, loading, error, retry } = edaResult;
 
     const validationResult = upload?.validationResult;
     const mapping = upload?.confirmedMapping;
@@ -119,11 +128,7 @@ export default function AnalysisPage() {
             <header className="analysis-page-header">
                 <h1>Analysis results</h1>
 
-                <p className="analysis-description">
-                    Prepared from {validationResult.report.totalRows.toLocaleString()} records
-                    {" · "}
-                    {modeLabel}
-                </p>
+                <p className="analysis-description">{modeLabel}</p>
             </header>
 
             <AnalysisTabs activeTab={activeTab} onChange={setActiveTab} />
@@ -149,7 +154,7 @@ export default function AnalysisPage() {
                         </div>
                     </div>
                 ) : eda ? (
-                    <EdaResults eda={eda} metrics={metrics} modeLabel={modeLabel} />
+                    <EdaResults eda={eda} />
                 ) : (
                     <div className="analysis-content">
                         <p role="status">No EDA results available.</p>

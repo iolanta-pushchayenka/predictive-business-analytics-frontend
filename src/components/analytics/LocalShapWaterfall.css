@@ -1,0 +1,164 @@
+.shap-waterfall {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e9e5f1;
+    border-radius: 14px;
+}
+
+.shap-waterfall__heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.shap-waterfall__note {
+    margin: 0;
+    color: #706b7b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.shap-waterfall__date {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.shap-waterfall__date label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #343044;
+}
+
+.shap-waterfall__date select {
+    min-width: 175px;
+    padding: 10px 12px;
+    background: #fff;
+    color: #343044;
+    border: 1px solid #ded7ea;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.shap-waterfall__date select:focus-visible {
+    outline: 2px solid #8062cd;
+    outline-offset: 2px;
+}
+
+.shap-waterfall__summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.shap-waterfall__summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: #f8f6fc;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.shap-waterfall__summary span {
+    font-size: 12px;
+    color: #706b7b;
+}
+
+.shap-waterfall__summary strong {
+    color: #292439;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.shap-waterfall__chart-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.shap-waterfall__plot {
+    width: 100%;
+    min-width: 540px;
+}
+
+.shap-waterfall__tooltip {
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e9e5f1;
+    border-radius: 10px;
+    box-shadow: 0 5px 18px rgb(35 25 65 / 10%);
+    color: #343044;
+    font-size: 13px;
+}
+
+.shap-waterfall__tooltip p {
+    margin: 8px 0 0;
+}
+
+.shap-waterfall__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 12px;
+    color: #706b7b;
+    font-size: 12px;
+}
+
+.shap-waterfall__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.shap-waterfall__legend i {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+}
+
+.shap-waterfall__positive {
+    background: #269578;
+}
+
+.shap-waterfall__negative {
+    background: #d45c70;
+}
+
+.shap-waterfall__total {
+    background: #8062cd;
+}
+
+.shap-waterfall__note {
+    margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+    .shap-waterfall {
+        padding: 16px;
+    }
+
+    .shap-waterfall__date,
+    .shap-waterfall__date select {
+        width: 100%;
+    }
+
+    .shap-waterfall__summary {
+        grid-template-columns: 1fr;
+    }
+
+    .shap-waterfall__summary > div {
+        padding: 12px 14px;
+    }
+
+    .shap-waterfall__summary strong {
+        font-size: 18px;
+    }
+}

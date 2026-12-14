@@ -1,0 +1,52 @@
+/* Compact tooltip. */
+.revenue-tooltip {
+    min-width: 150px;
+    padding: 12px 14px;
+    background: #ffffff;
+    border: 1px solid #eae5f2;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgb(46 31 79 / 10%);
+    color: #343044;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.revenue-tooltip__date {
+    display: block;
+    margin-bottom: 9px;
+    color: #8b8596;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.revenue-tooltip__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.revenue-tooltip__dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.revenue-tooltip__dot--dynamics {
+    background: #7950a3;
+}
+
+.revenue-tooltip__label {
+    color: #706a7d;
+    font-size: 13px;
+}
+
+.revenue-tooltip__value {
+    margin-left: auto;
+    color: #302a3d;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}

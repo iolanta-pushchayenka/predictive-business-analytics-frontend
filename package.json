@@ -13,6 +13,7 @@
         "format:check": "prettier --check ."
     },
     "dependencies": {
+        "@floating-ui/react": "^0.27.20",
         "@fontsource/inter": "^5.3.0",
         "analytics-core": "github:iolanta-pushchayenka/analytics-core#main",
         "lucide-react": "^1.78.0",

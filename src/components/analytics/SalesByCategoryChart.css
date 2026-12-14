@@ -1,52 +1,118 @@
-/* Sales by Category container */
+/* Sales by Category card. */
 .sales-category-card {
-    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 18px;
 
     width: 100%;
     min-width: 0;
-    height: 390px;
+    min-height: 390px;
+    height: auto;
     padding: 24px;
 
+    box-sizing: border-box;
     background: #ffffff;
     border: 1px solid #e8e2ef;
-    box-shadow: 0 3px 12px rgba(46, 26, 66, 0.04);
     border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(46, 26, 66, 0.04);
 
     font-family: "Inter", sans-serif;
 }
 
-/* Chart heading */
-.sales-category-heading {
+/* Title and view switcher. */
+.sales-category-header {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.sales-category-view {
+    display: inline-flex;
+    flex-wrap: wrap;
     gap: 4px;
-    min-height: 53px;
+    padding: 4px;
+
+    border-radius: 9px;
+    background: #f5f0fa;
 }
 
-.sales-category-heading h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 500;
-    line-height: 140%;
-    color: #302839;
+.sales-category-view button {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+
+    color: #665a75;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
 }
 
-.sales-category-heading p {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 140%;
-    color: #79717f;
+.sales-category-view button[aria-pressed="true"] {
+    background: #e9dcfa;
+    color: #5f35a1;
+    font-weight: 600;
 }
 
-/* Bar chart area */
+.sales-category-view button:focus-visible {
+    outline: 2px solid #7950a3;
+    outline-offset: 2px;
+}
+
+.sales-category-view button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Year, aggregation and month filters. */
+.sales-category-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.sales-category-controls select {
+    min-width: 106px;
+    height: 32px;
+    padding: 4px 10px;
+
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #eae5f2;
+    border-radius: 7px;
+
+    color: #3e3949;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+
+    transition: border-color 0.15s ease;
+}
+
+.sales-category-controls select:hover {
+    border-color: #b8a8cd;
+}
+
+.sales-category-controls select:focus-visible {
+    outline: 2px solid #9564e8;
+    outline-offset: 2px;
+}
+
+.sales-category-controls select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Chart area. */
 .sales-category-chart {
-    flex: 1;
+    flex: 0 0 270px;
     width: 100%;
-    min-height: 0;
+    min-width: 0;
+    height: 270px;
 }
 
 .sales-category-scroll {
@@ -62,32 +128,30 @@
     height: 100%;
 }
 
-/* Revenue axis title */
+/* Vertical axis title. */
 .sales-category-axis-title {
     position: absolute;
     top: 0;
     left: 0;
     z-index: 1;
 
+    color: #8b8596;
     font-size: 11px;
     font-weight: 400;
     line-height: 140%;
-    color: #79717f;
-
     pointer-events: none;
 }
 
-/* Horizontal axis caption */
+/* Bottom axis caption. */
 .sales-category-axis-caption {
     margin: 0;
+    color: #8b8596;
     font-size: 11px;
-    font-weight: 400;
     line-height: 140%;
     text-align: center;
-    color: #79717f;
 }
 
-/* Missing or unavailable data */
+/* Empty chart state. */
 .sales-category-empty {
     display: flex;
     align-items: center;
@@ -97,24 +161,206 @@
     height: 100%;
     margin: 0;
 
-    font-size: 14px;
+    color: #8b8596;
+    font-size: 13px;
+    line-height: 1.5;
     text-align: center;
-    color: #79717f;
 }
 
-/* Tablet and mobile */
-@media (max-width: 600px) {
+/* Trend chart and custom legend. */
+.sales-category-trend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+}
+
+.sales-category-trend__plot {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+}
+
+.sales-category-trend__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 18px;
+
+    padding: 0 4px;
+    color: #79717f;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.sales-category-trend__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+}
+
+.sales-category-trend__legend-item i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 3px;
+}
+
+/* Category selector. */
+.sales-category-selection {
+    position: relative;
+    font-size: 12px;
+}
+
+.sales-category-selection details {
+    position: relative;
+    display: inline-block;
+}
+
+.sales-category-selection summary {
+    padding: 7px 10px;
+    background: #f5f0fa;
+    border-radius: 7px;
+
+    color: #665a75;
+    cursor: pointer;
+}
+
+.sales-category-selection summary:focus-visible {
+    outline: 2px solid #7950a3;
+    outline-offset: 2px;
+}
+
+.sales-category-selection__options {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 20;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 230px;
+    max-width: min(260px, 60vh);
+    overflow-y: auto;
+    padding: 12px;
+
+    background: #ffffff;
+    border: 1px solid #e8e2ef;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(46, 26, 66, 0.12);
+}
+
+.sales-category-selection__options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.sales-category-selection__options label > span:last-child {
+    overflow-wrap: anywhere;
+}
+
+.sales-category-selection__options input {
+    flex-shrink: 0;
+    accent-color: #7950a3;
+}
+
+.sales-category-selection__color {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.sales-category-selection__options button {
+    align-self: flex-start;
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+
+    color: #7950a3;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.sales-category-selection__options button:focus-visible {
+    outline: 2px solid #7950a3;
+    outline-offset: 2px;
+}
+
+/* Tablet. */
+@media (max-width: 768px) {
     .sales-category-card {
-        height: 350px;
         padding: 16px;
+        gap: 16px;
+    }
+
+    .sales-category-chart {
+        flex-basis: 260px;
+        height: 260px;
+    }
+
+    .sales-category-trend__plot {
+        overflow-x: auto;
+    }
+
+    .sales-category-trend__plot > .recharts-responsive-container {
+        min-width: 420px;
+    }
+}
+
+/* Mobile. */
+@media (max-width: 480px) {
+    .sales-category-card {
+        min-height: 350px;
+        padding: 14px;
         gap: 14px;
     }
 
-    .sales-category-heading h2 {
-        font-size: 18px;
+    .sales-category-controls {
+        gap: 8px;
     }
 
-    .sales-category-heading p {
+    .sales-category-controls select {
+        height: 36px;
         font-size: 12px;
+    }
+
+    .sales-category-chart {
+        flex-basis: 250px;
+        height: 250px;
+    }
+
+    .sales-category-trend__legend {
+        gap: 7px 12px;
+        font-size: 10px;
+    }
+
+    .sales-category-trend__legend-item i {
+        width: 16px;
+    }
+
+    .sales-category-selection__options {
+        width: min(230px, calc(100vw - 80px));
+    }
+}
+
+/* Accessibility: reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+    .sales-category-controls select {
+        transition: none;
     }
 }

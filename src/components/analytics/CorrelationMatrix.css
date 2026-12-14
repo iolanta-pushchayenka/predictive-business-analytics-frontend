@@ -14,27 +14,6 @@
 }
 
 /* Card heading */
-.correlation-header {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.correlation-header h2 {
-    margin: 0;
-    color: #302839;
-    font-size: 20px;
-    font-weight: 500;
-    line-height: 1.4;
-}
-
-.correlation-header p {
-    margin: 0;
-    color: #79717f;
-    font-size: 14px;
-    line-height: 1.4;
-}
-
 /* Scrollable matrix area */
 .correlation-table-scroll {
     width: 100%;
@@ -161,14 +140,6 @@
     .correlation-card {
         padding: 16px;
         gap: 16px;
-    }
-
-    .correlation-header h2 {
-        font-size: 18px;
-    }
-
-    .correlation-header p {
-        font-size: 13px;
     }
 
     .correlation-table th {

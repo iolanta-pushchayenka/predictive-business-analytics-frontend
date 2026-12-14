@@ -1,5 +1,7 @@
+import "./ChartHeading.css";
 import SegmentationScatterPlot from "./SegmentationScatterPlot.jsx";
 import "./SegmentationResults.css";
+import KpiCard from "./KpiCard.jsx";
 
 const CLUSTER_COLORS = ["#C4B5FD", "#9B70D9", "#6D28D9", "#7C3AED", "#4C1D95"];
 
@@ -99,39 +101,32 @@ export default function SegmentationResultsView({
                 </div>
             )}
 
+            {/* Display segmentation metrics using the shared KPI component. */}
             {hasResult && (
-                <div className="segmentation-summary-grid">
-                    <article className="segmentation-summary-card">
-                        <h3>Customers Analyzed</h3>
+                <div className="kpi-grid">
+                    <KpiCard
+                        title="Customers Analyzed"
+                        value={formatNumber(customers.length, 0)}
+                        description="Customers included in segmentation"
+                    />
 
-                        <strong>{formatNumber(customers.length, 0)}</strong>
+                    <KpiCard
+                        title="Customer Segments"
+                        value={clusterCount}
+                        description="Groups identified by K-means"
+                    />
 
-                        <p>Customers included in segmentation</p>
-                    </article>
+                    <KpiCard
+                        title="Silhouette Score"
+                        value={silhouetteScore}
+                        description="Clustering quality metric"
+                    />
 
-                    <article className="segmentation-summary-card">
-                        <h3>Customer Segments</h3>
-
-                        <strong>{clusterCount}</strong>
-
-                        <p>Groups identified by K-means</p>
-                    </article>
-
-                    <article className="segmentation-summary-card">
-                        <h3>Silhouette Score</h3>
-
-                        <strong>{silhouetteScore}</strong>
-
-                        <p>Clustering quality metric</p>
-                    </article>
-
-                    <article className="segmentation-summary-card">
-                        <h3>Selection Mode</h3>
-
-                        <strong className="segmentation-summary-text">{modeLabel}</strong>
-
-                        <p>Cluster count configuration</p>
-                    </article>
+                    <KpiCard
+                        title="Selection Mode"
+                        value={modeLabel}
+                        description="Cluster count configuration"
+                    />
                 </div>
             )}
 
@@ -145,7 +140,7 @@ export default function SegmentationResultsView({
             ) : (
                 <section className="segmentation-chart-card">
                     <div className="segmentation-chart-topbar">
-                        <div className="segmentation-chart-heading">
+                        <div className="chart-heading">
                             <h3>Customer Segmentation</h3>
                             <p>Customer groups based on purchasing behavior</p>
                         </div>
@@ -190,7 +185,7 @@ export default function SegmentationResultsView({
                                 />
 
                                 <h3>
-                                    Segment {profile.cluster + 1} — {profile.label}
+                                    Segment {profile.cluster + 1} - {profile.label}
                                 </h3>
                             </div>
 

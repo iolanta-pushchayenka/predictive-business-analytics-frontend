@@ -1,14 +1,18 @@
+import "./ChartHeading.css";
+import "./RevenueTooltip.css";
 import { useId, useMemo } from "react";
 import {
+    Area,
     CartesianGrid,
+    ComposedChart,
     Line,
-    LineChart,
     ReferenceLine,
     ResponsiveContainer,
     Tooltip,
     XAxis,
     YAxis
 } from "recharts";
+
 import "./SalesForecastChart.css";
 
 const DAY_MS = 86_400_000;
@@ -42,7 +46,7 @@ function formatRevenue(value) {
     }).format(value);
 }
 
-// Display the actual or predicted value under the cursor.
+// Display a compact tooltip for actual and forecast revenue.
 function ForecastTooltip({ active, payload, label, lastActualDay }) {
     if (!active || !payload?.length || !Number.isFinite(label)) {
         return null;
@@ -55,28 +59,34 @@ function ForecastTooltip({ active, payload, label, lastActualDay }) {
                 (item.dataKey === "forecast" && label > lastActualDay))
     );
 
-    if (values.length === 0) {
+    if (!values.length) {
         return null;
     }
 
     return (
-        <div className="forecast-custom-tooltip">
-            <strong>{formatDate(label)}</strong>
+        <div className="revenue-tooltip">
+            <span className="revenue-tooltip__date">{formatDate(label)}</span>
 
             {values.map((item) => {
                 const isForecast = item.dataKey === "forecast";
 
                 return (
-                    <p key={item.dataKey}>
+                    <div className="revenue-tooltip__row" key={item.dataKey}>
                         <span
-                            className="forecast-tooltip-dot"
+                            className="revenue-tooltip__dot"
                             style={{
                                 backgroundColor: isForecast ? FORECAST_COLOR : ACTUAL_COLOR
                             }}
                         />
-                        {isForecast ? "Forecast" : "Actual"}:{" "}
-                        <strong>{formatRevenue(item.value)}</strong>
-                    </p>
+
+                        <span className="revenue-tooltip__label">
+                            {isForecast ? "Forecast" : "Actual"}
+                        </span>
+
+                        <strong className="revenue-tooltip__value">
+                            {formatRevenue(item.value)}
+                        </strong>
+                    </div>
                 );
             })}
         </div>
@@ -86,6 +96,8 @@ function ForecastTooltip({ active, payload, label, lastActualDay }) {
 // Display actual daily revenue and the next seven forecast values.
 export default function SalesForecastChart({ historicalPoints = [], forecastPoints = [] }) {
     const titleId = useId();
+    const actualGradientId = `${titleId}-actual-gradient`;
+    const forecastGradientId = `${titleId}-forecast-gradient`;
 
     const chart = useMemo(() => {
         // Keep the last 21 valid historical observations.
@@ -114,7 +126,7 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
 
         const lastActual = actual.at(-1);
 
-        // Separate consecutive observations into continuous runs.
+        // Separate historical observations into continuous runs.
         const observedRuns = [[actual[0]]];
         const gaps = [];
 
@@ -130,7 +142,7 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
             }
         }
 
-        // Join the forecast to the last observed value.
+        // Join the forecast to the final historical observation.
         const futurePoints = predicted.filter((point) => point.day > lastActual.day);
 
         if (!futurePoints.length) {
@@ -159,7 +171,7 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
             });
         });
 
-        // Each missing-date gap is a separate dashed line.
+        // Each missing-date gap is a separate dashed connection.
         gaps.forEach((gap, index) => {
             const key = `gap${index}`;
 
@@ -216,22 +228,19 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
     if (!chart) {
         return (
             <section className="sales-forecast-chart">
-                <h3>Sales Forecast</h3>
-                <p>No chart data is available.</p>
+                <div className="chart-heading">
+                    <h3>Sales Forecast</h3>
+                    <p>No chart data is available.</p>
+                </div>
             </section>
         );
     }
 
     return (
-        <section className="sales-forecast-chart" aria-labelledby={titleId}>
-            <div className="sales-forecast-chart__heading">
-                <h3 id={titleId}>Sales Forecast</h3>
-                <p>Actual vs predicted daily revenue</p>
-            </div>
-
+        <section className="sales-forecast-chart" aria-label="Sales Forecast">
             <div className="sales-forecast-chart__plot">
                 <ResponsiveContainer width="100%" height={260}>
-                    <LineChart
+                    <ComposedChart
                         data={chart.data}
                         margin={{
                             top: 16,
@@ -240,6 +249,19 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
                             left: 8
                         }}
                     >
+                        {/* Gradient fills for actual and predicted revenue. */}
+                        <defs>
+                            <linearGradient id={actualGradientId} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor={ACTUAL_COLOR} stopOpacity={0.19} />
+                                <stop offset="100%" stopColor={ACTUAL_COLOR} stopOpacity={0} />
+                            </linearGradient>
+
+                            <linearGradient id={forecastGradientId} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor={FORECAST_COLOR} stopOpacity={0.16} />
+                                <stop offset="100%" stopColor={FORECAST_COLOR} stopOpacity={0} />
+                            </linearGradient>
+                        </defs>
+
                         <CartesianGrid stroke="#EEE9F4" vertical={false} />
 
                         <XAxis
@@ -283,16 +305,19 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
                             strokeDasharray="4 4"
                         />
 
-                        {/* Smooth historical lines: one per continuous run. */}
+                        {/* Actual revenue with soft gradient fill. */}
                         {chart.observedRuns.map((_, index) => (
-                            <Line
+                            <Area
                                 key={`actual-${index}`}
                                 dataKey={`actual${index}`}
-                                type="monotone"
+                                type="basis"
                                 stroke={ACTUAL_COLOR}
-                                strokeWidth={2.5}
+                                strokeWidth={0.9}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
+                                fill={`url(#${actualGradientId})`}
+                                fillOpacity={1}
+                                baseValue={0}
                                 dot={false}
                                 activeDot={{ r: 4 }}
                                 connectNulls={false}
@@ -301,14 +326,14 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
                             />
                         ))}
 
-                        {/* Straight dashed connections across missing days. */}
+                        {/* Missing dates remain dashed and unfilled. */}
                         {chart.gaps.map((_, index) => (
                             <Line
                                 key={`gap-${index}`}
                                 dataKey={`gap${index}`}
-                                type="linear"
+                                type="basis"
                                 stroke={GAP_COLOR}
-                                strokeWidth={2}
+                                strokeWidth={1}
                                 strokeDasharray="5 5"
                                 dot={false}
                                 activeDot={false}
@@ -318,21 +343,24 @@ export default function SalesForecastChart({ historicalPoints = [], forecastPoin
                             />
                         ))}
 
-                        {/* Smooth seven-day forecast. */}
-                        <Line
+                        {/* Seven-day forecast with lighter gradient fill. */}
+                        <Area
                             dataKey="forecast"
-                            type="monotone"
+                            type="basis"
                             stroke={FORECAST_COLOR}
-                            strokeWidth={2.5}
+                            strokeWidth={0.9}
                             strokeLinecap="round"
                             strokeLinejoin="round"
+                            fill={`url(#${forecastGradientId})`}
+                            fillOpacity={1}
+                            baseValue={0}
                             dot={false}
                             activeDot={{ r: 4 }}
                             connectNulls={false}
                             isAnimationActive={false}
                             legendType="none"
                         />
-                    </LineChart>
+                    </ComposedChart>
                 </ResponsiveContainer>
             </div>
 

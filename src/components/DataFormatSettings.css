@@ -87,45 +87,6 @@
     cursor: not-allowed;
 }
 
-/* Date interpretation information panel */
-.data-formats-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-
-    padding: 18px 20px;
-    border: 1px solid #eee6f7;
-    border-radius: 10px;
-    background: #f8f5fc;
-}
-
-.data-formats-notice-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: #ede4f7;
-    color: #7950a3;
-}
-
-.data-formats-notice-title {
-    margin: 0 0 6px;
-    color: #30213f;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.data-formats-notice-text {
-    margin: 0;
-    color: #64748b;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
 /* Tablet and narrower content */
 @media (max-width: 1100px) {
     .data-formats-grid {
@@ -171,7 +132,7 @@
 }
 
 .format-detection--detected {
-    background: #f2faf6;
+    background: none;
     border-color: #d3ebdd;
 }
 
@@ -179,7 +140,7 @@
 .format-detection--mixed_or_invalid,
 .format-detection--unrecognized {
     background: #fffbf2;
-    border-color: #f1e4c5;
+    border-color: #f1e4c6;
 }
 
 .format-detection-title {

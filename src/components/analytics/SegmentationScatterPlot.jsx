@@ -1,4 +1,17 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import {
+    autoUpdate,
+    flip,
+    FloatingPortal,
+    offset,
+    shift,
+    useDismiss,
+    useFloating,
+    useInteractions,
+    useRole
+} from "@floating-ui/react";
+
+import "./ChartHeading.css";
 
 const CLUSTER_COLORS = ["#C4B5FD", "#9B70D9", "#6D28D9", "#7C3AED", "#4C1D95"];
 
@@ -100,6 +113,43 @@ export default function SegmentationScatterPlot({
 
     const { points, xMax, yMax, xTicks, yTicks } = chartData;
 
+    const [activePoint, setActivePoint] = useState(null);
+    const point = activePoint && points.includes(activePoint.customer) ? activePoint : null;
+    const {
+        refs: { setFloating },
+        floatingStyles,
+        context
+    } = useFloating({
+        open: point !== null,
+        onOpenChange: (open) => {
+            if (!open) setActivePoint(null);
+        },
+        elements: { reference: point?.element ?? null },
+        placement: "top",
+        strategy: "fixed",
+        whileElementsMounted: autoUpdate,
+        middleware: [offset(8), flip({ padding: 12 }), shift({ padding: 12 })]
+    });
+    const dismiss = useDismiss(context);
+    const role = useRole(context, { role: "tooltip" });
+    const { getReferenceProps, getFloatingProps } = useInteractions([dismiss, role]);
+
+    function showPoint(event, customer, trigger) {
+        const element = event.currentTarget;
+        setActivePoint((current) =>
+            trigger === "press" && current?.element === element && current.trigger === "press"
+                ? null
+                : { element, customer, trigger }
+        );
+    }
+
+    function hidePoint(event, trigger) {
+        const element = event.currentTarget;
+        setActivePoint((current) =>
+            current?.element === element && current.trigger === trigger ? null : current
+        );
+    }
+
     const xPosition = (value) => LEFT + (value / xMax) * (RIGHT - LEFT);
 
     const yPosition = (value) => BOTTOM - (value / yMax) * (BOTTOM - TOP);
@@ -107,7 +157,7 @@ export default function SegmentationScatterPlot({
     return (
         <section className="segmentation-chart-card">
             <div className="segmentation-chart-topbar">
-                <div className="segmentation-chart-heading">
+                <div className="chart-heading">
                     <h3>Customer Segmentation</h3>
                     <p>Customer groups based on purchasing behavior</p>
                 </div>
@@ -122,7 +172,7 @@ export default function SegmentationScatterPlot({
                     <div className="segmentation-chart-container">
                         <svg
                             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-                            role="img"
+                            role="group"
                             aria-label="Customer segmentation scatter plot: purchase frequency versus total spending, colored by segment"
                         >
                             <text x={LEFT} y={14} className="segmentation-axis-title">
@@ -184,24 +234,53 @@ export default function SegmentationScatterPlot({
                                     )
                                 );
 
+                                const y = yPosition(customer.monetary);
+                                const isActive = point?.customer === customer;
+                                const markerProps = {
+                                    "aria-label": `Customer ID: ${customer.customerId}`,
+                                    onPointerEnter: (event) => {
+                                        if (event.pointerType === "mouse")
+                                            showPoint(event, customer, "hover");
+                                    },
+                                    onPointerLeave: (event) => hidePoint(event, "hover"),
+                                    onFocus: (event) => {
+                                        if (event.currentTarget.matches(":focus-visible")) {
+                                            showPoint(event, customer, "focus");
+                                        }
+                                    },
+                                    onBlur: (event) => hidePoint(event, "focus"),
+                                    onClick: (event) => showPoint(event, customer, "press"),
+                                    onKeyDown: (event) => {
+                                        if (event.key === "Enter" || event.key === " ") {
+                                            event.preventDefault();
+                                            showPoint(event, customer, "focus");
+                                        }
+                                    }
+                                };
+
                                 return (
-                                    <circle
-                                        key={customer.customerId ?? index}
-                                        cx={jitteredX}
-                                        cy={yPosition(customer.monetary)}
-                                        r={3}
-                                        fill={color}
-                                        fillOpacity={0.75}
-                                        className="segmentation-point"
-                                    >
-                                        <title>
-                                            {`Customer: ${customer.customerId}
-Segment: ${customer.cluster + 1}
-Purchase frequency: ${customer.frequency}
-Total spending: ${formatNumber(customer.monetary)}
-Recency: ${customer.recency} days`}
-                                        </title>
-                                    </circle>
+                                    <g key={customer.customerId ?? index}>
+                                        <circle
+                                            cx={jitteredX}
+                                            cy={y}
+                                            r={3}
+                                            className="segmentation-point"
+                                            role="button"
+                                            tabIndex={0}
+                                            {...(isActive
+                                                ? getReferenceProps(markerProps)
+                                                : markerProps)}
+                                        />
+                                        <circle
+                                            cx={jitteredX}
+                                            cy={y}
+                                            r={3}
+                                            fill={color}
+                                            fillOpacity={0.75}
+                                            className="segmentation-point-marker"
+                                            aria-hidden="true"
+                                        />
+                                    </g>
                                 );
                             })}
 
@@ -216,6 +295,30 @@ Recency: ${customer.recency} days`}
                         </svg>
                     </div>
 
+                    {point && (
+                        <FloatingPortal>
+                            <div
+                                ref={setFloating}
+                                style={floatingStyles}
+                                {...getFloatingProps({ className: "segmentation-tooltip" })}
+                            >
+                                <p>
+                                    Customer ID <strong>{point.customer.customerId}</strong>
+                                </p>
+                                <dl>
+                                    <dt>Segment</dt>
+                                    <dd>{point.customer.cluster + 1}</dd>
+                                    <dt>Purchase frequency</dt>
+                                    <dd>{point.customer.frequency}</dd>
+                                    <dt>Total spending</dt>
+                                    <dd>{formatNumber(point.customer.monetary)}</dd>
+                                    <dt>Recency (days)</dt>
+                                    <dd>{point.customer.recency}</dd>
+                                </dl>
+                            </div>
+                        </FloatingPortal>
+                    )}
+
                     <div className="segmentation-legend" aria-label="Customer segment legend">
                         {profiles.map((profile) => (
                             <span key={profile.cluster} className="segmentation-legend-item">
@@ -228,7 +331,7 @@ Recency: ${customer.recency} days`}
                                 />
 
                                 <span>
-                                    Segment {profile.cluster + 1} — {profile.label}
+                                    Segment {profile.cluster + 1} - {profile.label}
                                 </span>
                             </span>
                         ))}
