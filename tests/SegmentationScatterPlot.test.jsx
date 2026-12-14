@@ -22,8 +22,16 @@ it("shows the original customer metrics in a custom tooltip on mouse hover", asy
     const tooltip = await screen.findByRole("tooltip");
     const content = within(tooltip);
     for (const text of [
-        "Customer ID", "C-01", "Segment", "3", "Purchase frequency", "7",
-        "Total spending", "1,234.57", "Recency (days)", "18"
+        "Customer ID",
+        "C-01",
+        "Segment",
+        "3",
+        "Purchase frequency",
+        "7",
+        "Total spending",
+        "1,234.57",
+        "Recency (days)",
+        "18"
     ]) {
         expect(content.getByText(text)).toBeTruthy();
     }

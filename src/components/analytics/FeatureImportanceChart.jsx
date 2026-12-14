@@ -46,9 +46,7 @@ export default function FeatureImportanceChart({ featureImportance }) {
         <section className="feature-importance" aria-labelledby="feature-importance-title">
             <div className="feature-importance__heading chart-heading">
                 <h3 id="feature-importance-title">Feature Importance</h3>
-                <p>
-                    Average absolute SHAP contribution across the next seven forecast dates.
-                </p>
+                <p>Average absolute SHAP contribution across the next seven forecast dates.</p>
             </div>
 
             <div className="feature-importance__list">

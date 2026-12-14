@@ -151,7 +151,10 @@
     border-radius: 14px;
     box-shadow: 0 10px 32px rgb(44 30 66 / 12%);
     color: #3e3949;
-    font: 13px/1.4 "Inter", Arial, sans-serif;
+    font:
+        13px/1.4 "Inter",
+        Arial,
+        sans-serif;
     overflow-wrap: anywhere;
 }
 

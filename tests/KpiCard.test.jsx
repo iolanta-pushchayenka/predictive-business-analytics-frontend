@@ -10,7 +10,7 @@ afterEach(cleanup);
 it.each([
     ["+12.4%", "positive", "arrow-up-right"],
     ["-8.5%", "negative", "arrow-down-right"],
-    ["0%", "neutral", "minus"],
+    ["0%", "neutral", "minus"]
 ])("renders the %s monthly trend and comparison caption", (change, trend, icon) => {
     render(<KpiCard title="Total Sales" value="$1,234.56" change={change} />);
 
