@@ -19,10 +19,16 @@
 .app-sidebar {
     width: 250px;
     flex-shrink: 0;
-    min-height: 100vh;
     padding: 28px 16px;
     background: #fff;
     border-right: 1px solid #ece9f1;
+
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    align-self: flex-start;
+    z-index: 100;
 }
 
 .app-sidebar-brand,
@@ -62,7 +68,7 @@
 .app-sidebar-nav {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 18px;
 }
 
 .app-nav-item {

@@ -1,0 +1,212 @@
+/* Customer Revenue Concentration card. */
+.revenue-concentration-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 390px;
+    padding: 24px;
+
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e8e2ef;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(46, 26, 66, 0.04);
+
+    font-family: "Inter", sans-serif;
+}
+
+/* Donut chart and legend. */
+.revenue-concentration-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+}
+
+.revenue-concentration-chart {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    min-width: 0;
+    flex: 0 1 220px;
+}
+
+.revenue-concentration-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.revenue-concentration-center strong {
+    color: #3e3949;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.revenue-concentration-center span {
+    color: #8b8596;
+    font-size: 11px;
+}
+
+/* Legend. */
+.revenue-concentration-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.revenue-concentration-legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.revenue-concentration-dot {
+    width: 11px;
+    height: 11px;
+    margin-top: 4px;
+    flex-shrink: 0;
+    border-radius: 4px;
+}
+
+.revenue-concentration-legend-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.revenue-concentration-legend-item p {
+    margin: 0;
+    color: #79717f;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.revenue-concentration-legend-item strong {
+    color: #3e3949;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.revenue-concentration-legend-item span:not(.revenue-concentration-dot) {
+    color: #8b8596;
+    font-size: 12px;
+}
+
+/* Business interpretation. */
+.revenue-concentration-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding-top: 14px;
+    border-top: 1px solid #eeeaf3;
+}
+
+.revenue-concentration-summary p {
+    margin: 0;
+    color: #79717f;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.revenue-concentration-summary strong {
+    color: #5f35a1;
+    font-weight: 600;
+}
+
+/* Unavailable data. */
+.revenue-concentration-empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+}
+
+.revenue-concentration-empty p {
+    margin: 0;
+    color: #665a75;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.revenue-concentration-empty span {
+    color: #8b8596;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Tablet and narrower dashboard columns. */
+@media (max-width: 900px) {
+    .revenue-concentration-content {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .revenue-concentration-chart {
+        width: 210px;
+        height: 210px;
+        flex-basis: 210px;
+    }
+
+    .revenue-concentration-legend {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px 20px;
+    }
+}
+
+/* Mobile. */
+@media (max-width: 480px) {
+    .revenue-concentration-card {
+        min-height: 350px;
+        padding: 14px;
+        gap: 16px;
+    }
+
+    .revenue-concentration-chart {
+        width: 190px;
+        height: 190px;
+        flex-basis: 190px;
+    }
+
+    .revenue-concentration-center strong {
+        font-size: 22px;
+    }
+
+    .revenue-concentration-legend {
+        width: 100%;
+        justify-content: space-around;
+    }
+
+    .revenue-concentration-legend-item {
+        flex: 1 1 120px;
+    }
+
+    .revenue-concentration-summary p {
+        font-size: 11px;
+    }
+}

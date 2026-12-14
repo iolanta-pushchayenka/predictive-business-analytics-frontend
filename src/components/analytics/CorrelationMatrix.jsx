@@ -1,3 +1,4 @@
+import "./ChartHeading.css";
 import "./CorrelationMatrix.css";
 
 // Interpolate between two RGB colors.
@@ -34,7 +35,7 @@ export default function CorrelationMatrix({ data }) {
 
     return (
         <section className="correlation-card" aria-labelledby="correlation-title">
-            <div className="correlation-header">
+            <div className="chart-heading">
                 <h2 id="correlation-title">Correlation Matrix</h2>
                 <p>Relationships between numeric variables</p>
             </div>

@@ -5,6 +5,7 @@
     padding: 24px 0;
 }
 
+/* Page heading */
 .validation-summary__header {
     margin-bottom: 24px;
 }
@@ -13,10 +14,7 @@
     margin-bottom: 8px;
 }
 
-.validation-summary__header p {
-    color: #64748b;
-}
-
+/* Dataset statistics */
 .validation-summary__stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -29,7 +27,7 @@
     flex-direction: column;
     gap: 8px;
     padding: 20px;
-    background: #f8f7ff;
+    background: #ffffff;
     border: 1px solid #e8e4ff;
     border-radius: 12px;
 }
@@ -40,114 +38,348 @@
 }
 
 .validation-summary__stat strong {
-    font-size: 24px;
     color: #2d2452;
+    font-size: 20px;
+    font-weight: 600;
 }
 
+/* Common sections */
 .validation-summary__section {
     margin-bottom: 28px;
 }
 
 .validation-summary__section h3 {
-    margin-bottom: 12px;
-}
-
-.validation-summary__progress-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-}
-
-.validation-summary__progress-header h3 {
-    margin: 0;
-}
-
-.validation-summary__progress {
-    height: 10px;
-    border-radius: 999px;
-    background: #e9e5f4;
-    overflow: hidden;
-}
-
-.validation-summary__progress > div {
-    height: 100%;
-    border-radius: inherit;
-    background: #8062d6;
+    margin: 0 0 12px;
 }
 
 .validation-summary__hint {
+    margin: 6px 0 0;
     color: #64748b;
     font-size: 13px;
     line-height: 1.5;
-    margin: 6px 0 0;
 }
 
-.validation-summary__list {
+.validation-summary__section-header {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 0;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.validation-summary__section-header h3 {
     margin: 0;
+}
+
+.validation-summary__counter {
+    color: #64748b;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* Analysis groups */
+.validation-summary__analysis-group {
+    margin-bottom: 24px;
+}
+
+.validation-summary__analysis-group:last-child {
+    margin-bottom: 0;
+}
+
+.validation-summary__analysis-group h4 {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Analysis cards */
+.validation-summary__analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
     list-style: none;
 }
 
-.validation-summary__analysis,
-.validation-summary__issue {
+.validation-summary__analysis {
     display: flex;
     align-items: flex-start;
-    justify-content: space-between;
     gap: 16px;
-    padding: 14px 16px;
-    background: #f8fafc;
-    border-radius: 10px;
+    min-width: 0;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e8e4ff;
+    border-radius: 12px;
 }
 
-.validation-summary__analysis strong,
-.validation-summary__issue strong {
+/* Purple analysis icon on the left */
+.validation-summary__analysis-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    color: #8053cf;
+    border-radius: 11px;
+}
+
+/* Text on the right */
+.validation-summary__analysis-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.validation-summary__analysis-content h5 {
+    margin: 0;
+    color: #2d2452;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.validation-summary__analysis-description {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Eligible records or unavailability reason */
+.validation-summary__analysis-detail {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Small availability indicator */
+.validation-summary__availability-dot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.validation-summary__availability-dot--available {
+    background: #269568;
+}
+
+.validation-summary__availability-dot--unavailable {
+    background: #d97757;
+}
+
+.validation-summary__availability-dot--unchecked {
+    background: #94a3b8;
+}
+/* Data quality issues */
+.validation-summary__issues {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.validation-summary__issue {
+    border-bottom: 1px solid #e8e4ff;
+}
+
+.validation-summary__issue:first-child {
+    border-top: 1px solid #e8e4ff;
+}
+
+.validation-summary__issue-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 4px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.validation-summary__issue-summary::-webkit-details-marker {
+    display: none;
+}
+
+.validation-summary__issue-summary::marker {
+    content: "";
+}
+
+.validation-summary__issue-summary:focus-visible {
+    outline: 2px solid #8062d6;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.validation-summary__issue-content {
+    min-width: 0;
+}
+
+.validation-summary__issue-content strong {
+    color: #2d2452;
     font-size: 14px;
     font-weight: 600;
 }
 
-.validation-summary__status {
+.validation-summary__issue-content .validation-summary__hint {
+    margin-top: 6px;
+}
+
+/* Expand / collapse indicator */
+.validation-summary__chevron {
     flex-shrink: 0;
-    font-size: 12px;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-right: 1.5px solid #64748b;
+    border-bottom: 1.5px solid #64748b;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.validation-summary__issue details[open] .validation-summary__chevron {
+    transform: rotate(225deg);
+}
+
+.validation-summary__issue-details {
+    padding: 0 4px 18px;
+}
+
+/* IQR diagnostics */
+.validation-summary__outlier-details {
+    margin-top: 16px;
+}
+
+.validation-summary__outlier-title {
+    margin: 0 0 12px;
+    color: #2d2452;
+    font-size: 13px;
     font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 999px;
 }
 
-.validation-summary__status--available {
-    background: #e8f5ee;
-    color: #167347;
+.validation-summary__outlier-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 12px;
 }
 
-.validation-summary__status--unavailable {
-    background: #f1f5f9;
+.validation-summary__outlier-stats div {
+    min-width: 0;
+}
+
+.validation-summary__outlier-stats dt {
+    margin-bottom: 4px;
     color: #64748b;
-}
-
-.validation-summary__severity {
-    flex-shrink: 0;
     font-size: 12px;
-    color: #9a5b18;
-    text-transform: capitalize;
 }
 
+.validation-summary__outlier-stats dd {
+    margin: 0;
+    color: #2d2452;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Integrity status */
 .validation-summary__integrity {
     margin-top: 20px;
+    color: #2d2452;
+    font-size: 14px;
     font-weight: 600;
 }
 
-@media (max-width: 480px) {
-    .validation-summary__analysis,
-    .validation-summary__issue {
-        flex-direction: column;
-        gap: 8px;
+/* Tablet */
+@media (max-width: 768px) {
+    .validation-summary__stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .validation-summary {
+        padding: 16px 0;
     }
 
-    .validation-summary__status {
-        align-self: flex-start;
+    .validation-summary__stats {
+        gap: 10px;
     }
+
+    .validation-summary__stat {
+        padding: 14px;
+    }
+
+    .validation-summary__stat span {
+        font-size: 12px;
+    }
+
+    .validation-summary__stat strong {
+        font-size: 20px;
+    }
+
+    .validation-summary__analysis-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .validation-summary__analysis {
+        min-height: auto;
+        padding: 16px;
+    }
+
+    .validation-summary__analysis-top {
+        margin-bottom: 14px;
+    }
+
+    .validation-summary__analysis-content h5 {
+        font-size: 14px;
+    }
+
+    .validation-summary__analysis-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .validation-summary__outlier-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 380px) {
+    .validation-summary__section-header {
+        flex-wrap: wrap;
+    }
+
+    .validation-summary__issue-summary {
+        gap: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .validation-summary__chevron {
+        transition: none;
+    }
+}
+
+/* Unavailable analyses */
+.validation-summary__unavailable {
+    padding-top: 20px;
+    border-top: 1px solid #e8e4ff;
+}
+
+.validation-summary__unavailable .validation-summary__analysis-icon {
+    color: #94a3b8;
+}
+
+.validation-summary__unavailable .validation-summary__analysis-detail {
+    color: #9a5c50;
 }

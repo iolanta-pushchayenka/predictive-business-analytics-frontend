@@ -6,47 +6,6 @@
     width: 100%;
 }
 
-.forecast-kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-}
-
-.forecast-kpi {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 24px;
-    min-width: 0;
-    background: #ffffff;
-    border: 1px solid #eae5f2;
-    border-radius: 14px;
-    box-sizing: border-box;
-}
-
-.forecast-kpi h3 {
-    margin: 0;
-    color: #3e3949;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 22px;
-}
-
-.forecast-kpi__value {
-    margin: 0;
-    color: #7950a3;
-    font-size: 28px;
-    font-weight: 600;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-
-.forecast-kpi__description {
-    color: #686071;
-    font-size: 12px;
-    line-height: 17px;
-}
-
 .forecast-results__note {
     margin: 0;
     color: #8b8596;
@@ -54,27 +13,258 @@
     line-height: 1.5;
 }
 
-@media (max-width: 900px) {
-    .forecast-kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
 @media (max-width: 600px) {
     .forecast-results {
         gap: 20px;
     }
+}
 
-    .forecast-kpi-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
+/* Forecast dashboard layout. */
+.forecast-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.forecast-dashboard__heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* Place forecast chart and insights in a two-column layout. */
+.forecast-dashboard__main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.forecast-dashboard__main-grid > * {
+    min-width: 0;
+    height: 100%;
+}
+
+/* Keep the accuracy card compact next to the chart. */
+.forecast-dashboard__main-grid > .forecast-accuracy {
+    align-self: start;
+    height: auto;
+}
+
+.forecast-accuracy {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: clamp(18px, 2vw, 28px);
+    border: 1px solid #eae5f2;
+    border-radius: 14px;
+    background: #fff;
+    color: #302a3d;
+}
+
+.forecast-accuracy__title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.forecast-accuracy__result {
+    margin: 18px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.forecast-accuracy__value {
+    display: block;
+    margin-bottom: 4px;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 650;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.forecast-accuracy__value--positive {
+    color: #237b68;
+}
+
+.forecast-accuracy__value--negative {
+    color: #a63e52;
+}
+
+.forecast-accuracy__note {
+    margin: 10px 0 0;
+    color: #706a7d;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.forecast-accuracy__details {
+    margin-top: 18px;
+    border-top: 1px solid #eae5f2;
+}
+
+.forecast-accuracy__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    color: #6734c0;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.forecast-accuracy__summary::-webkit-details-marker {
+    display: none;
+}
+
+.forecast-accuracy__summary::after {
+    width: 7px;
+    height: 7px;
+    margin-right: 3px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    content: "";
+}
+
+.forecast-accuracy__details[open] .forecast-accuracy__summary::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.forecast-accuracy__summary:focus-visible {
+    outline: 2px solid #8062cd;
+    outline-offset: 3px;
+}
+
+.forecast-accuracy__feature {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.forecast-accuracy__feature span {
+    color: #706a7d;
+}
+
+/* Unified SHAP explanations panel. */
+.forecast-dashboard__explanations {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #eae5f2;
+    border-radius: 14px;
+}
+
+.forecast-dashboard__explanations-heading h3 {
+    margin: 0;
+    color: #302a3d;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.forecast-dashboard__explanations-heading p {
+    margin: 8px 0 0;
+    color: #8b8596;
+    font-size: 13px;
+}
+
+.forecast-dashboard__tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px;
+    border-radius: 12px;
+    background: #f5f3f8;
+}
+
+.forecast-dashboard__tab {
+    padding: 11px 14px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #817a8e;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.forecast-dashboard__tab:hover:not(:disabled) {
+    color: #7954aa;
+}
+
+.forecast-dashboard__tab--active {
+    background: #fff;
+    color: #7954aa;
+    box-shadow: 0 1px 5px rgb(46 31 79 / 8%);
+}
+
+.forecast-dashboard__tab:focus-visible {
+    outline: 2px solid #8062cd;
+    outline-offset: 2px;
+}
+
+.forecast-dashboard__tab:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.forecast-dashboard__disclaimer {
+    margin: 0;
+    padding-top: 16px;
+    border-top: 1px solid #eee9f4;
+    color: #90899b;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Avoid an additional card border inside the explanation panel. */
+.forecast-dashboard__explanations .feature-importance,
+.forecast-dashboard__explanations .shap-waterfall {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+}
+
+/* Stack the main panels when the available width becomes narrow. */
+@media (max-width: 1050px) {
+    .forecast-dashboard__main-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .forecast-dashboard {
+        gap: 16px;
     }
 
-    .forecast-kpi {
-        padding: 18px;
+    .forecast-accuracy,
+    .forecast-dashboard__explanations {
+        padding: 16px;
     }
 
-    .forecast-kpi__value {
-        font-size: 25px;
+    .forecast-dashboard__explanations-heading h3 {
+        font-size: 17px;
+    }
+
+    .forecast-dashboard__tab {
+        padding: 10px 6px;
+        font-size: 12px;
     }
 }

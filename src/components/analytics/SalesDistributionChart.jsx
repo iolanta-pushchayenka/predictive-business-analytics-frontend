@@ -1,3 +1,4 @@
+import "./ChartHeading.css";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 import "./SalesDistributionChart.css";
@@ -6,7 +7,7 @@ import "./SalesDistributionChart.css";
 export default function SalesDistributionChart({ data = [] }) {
     return (
         <section className="sales-distribution-card" aria-labelledby="sales-distribution-title">
-            <div className="sales-distribution-header">
+            <div className="sales-distribution-header chart-heading">
                 <h2 id="sales-distribution-title">Sales Distribution</h2>
 
                 <p>Frequency of sales amounts</p>

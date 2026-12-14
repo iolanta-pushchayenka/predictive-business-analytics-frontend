@@ -1,0 +1,23 @@
+.chart-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    font-family: "Inter", Arial, sans-serif;
+}
+
+.chart-heading > :is(h2, h3) {
+    margin: 0;
+    color: #3e3949;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.chart-heading > p {
+    margin: 0;
+    color: #8b8596;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.25;
+}

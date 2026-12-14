@@ -81,8 +81,6 @@ export default function DataFormatSettings({
         });
     }
 
-    const exampleYear = Number(formats.twoDigitYearCentury) === 1900 ? 1926 : 2026;
-
     return (
         <section className="data-formats" aria-labelledby="data-formats-title">
             <div className="data-formats-header">
@@ -164,33 +162,6 @@ export default function DataFormatSettings({
                         <option value={2000}>2000–2099</option>
                         <option value={1900}>1900–1999</option>
                     </select>
-                </div>
-            </div>
-
-            <div className="data-formats-notice">
-                <div className="data-formats-notice-icon" aria-hidden="true">
-                    <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <rect x="3" y="5" width="18" height="16" rx="2" />
-                        <path d="M7 3v4M17 3v4M3 10h18" />
-                    </svg>
-                </div>
-
-                <div>
-                    <p className="data-formats-notice-title">Your date interpretation</p>
-
-                    <p className="data-formats-notice-text">
-                        Two-digit year 26 is interpreted as {exampleYear}. Four-digit years are not
-                        affected.
-                    </p>
                 </div>
             </div>
         </section>

@@ -15,7 +15,7 @@ const navigationItems = [
     { label: "Home", path: "/home", icon: LayoutDashboard, enabled: true },
     { label: "Upload data", path: "/upload", icon: Upload, enabled: true },
     { label: "Analysis", path: "/analysis", icon: ChartColumnIncreasing, enabled: true },
-    { label: "History", path: "/history", icon: History, enabled: true },
+    { label: "History", path: "/history", icon: History, enabled: false },
     { label: "Settings", path: "/settings", icon: Settings, enabled: false }
 ];
 
