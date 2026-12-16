@@ -35,6 +35,20 @@
     margin-bottom: 24px;
 }
 
+.saved-analysis-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    color: #7950a3;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.saved-analysis-title {
+    overflow-wrap: anywhere;
+}
+
 .analysis-page-header h1 {
     margin: 0 0 8px;
     color: #30213f;
