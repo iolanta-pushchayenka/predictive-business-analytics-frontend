@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { requestForecast } from "../api/forecastApi.js";
 
 // Run forecasting and prepare historical data for its visualization.
-export function useForecastAnalysis({ upload, token, enabled = false }) {
+export function useForecastAnalysis({ upload, token, enabled = false, historySessionKey = null }) {
     const [state, setState] = useState({
         forecast: null,
         historicalPoints: [],
@@ -12,6 +12,7 @@ export function useForecastAnalysis({ upload, token, enabled = false }) {
     });
 
     const [retryCount, setRetryCount] = useState(0);
+    const filename = upload?.file?.name ?? null;
 
     const rows = upload?.fullRows;
     const columns = upload?.columns;
@@ -78,7 +79,14 @@ export function useForecastAnalysis({ upload, token, enabled = false }) {
                         throw new Error("Authentication is required for server-side analysis.");
                     }
 
-                    response = await requestForecast(payload, token);
+                    response = await requestForecast(
+                        {
+                            ...payload,
+                            ...(historySessionKey ? { sessionKey: historySessionKey } : {}),
+                            ...(filename ? { filename } : {})
+                        },
+                        token
+                    );
                 } else {
                     throw new Error("Unsupported computation mode.");
                 }
@@ -139,6 +147,8 @@ export function useForecastAnalysis({ upload, token, enabled = false }) {
         processingMode,
         runTask,
         token,
+        historySessionKey,
+        filename,
         retryCount
     ]);
 

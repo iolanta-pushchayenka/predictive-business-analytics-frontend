@@ -1,109 +1,298 @@
-import { useMemo, useState } from "react";
-
-import AnalysisHistoryList from "../components/history/AnalysisHistoryList";
-import { demoAnalyses } from "../data/demoAnalyses";
-
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../hooks/useAuth";
+import HistoryCard from "../components/history/HistoryCard";
 import "../css/HistoryPage.css";
+import { getAnalysisHistory } from "../api/historyApi.js";
 
-// Check whether a record belongs to the selected date range.
-function matchesPeriod(createdAt, period, now) {
-    if (period === "all") {
-        return true;
-    }
+// Return the beginning of a date range for filtering.
+function getDateThreshold(period) {
+    if (period === "all") return null;
 
-    const recordDate = new Date(createdAt).getTime();
     const days = Number(period);
-    const difference = now - recordDate;
+    const threshold = new Date();
 
-    return difference >= 0 && difference <= days * 24 * 60 * 60 * 1000;
+    threshold.setDate(threshold.getDate() - days);
+
+    return threshold;
 }
 
-// Use a fixed reference date for demonstration records.
-const DEMO_REFERENCE_DATE = new Date("2026-11-24T23:59:59").getTime();
+// Filter and sort a saved analysis list without extra API requests.
+function filterAnalyses(analyses, search, resultType, period, sortBy) {
+    const keyword = search.trim().toLowerCase();
+    const threshold = getDateThreshold(period);
 
-// Display the analysis history with search, filtering and sorting.
-export default function HistoryPage() {
-    const [search, setSearch] = useState("");
-    const [period, setPeriod] = useState("all");
-    const [sortOrder, setSortOrder] = useState("newest");
+    const filtered = analyses.filter((analysis) => {
+        const name = (analysis.name || "").toLowerCase();
+        const filename = (analysis.filename || "").toLowerCase();
 
-    // Snapshot of demo records; replace with API data later.
-    const analyses = demoAnalyses;
+        const matchesSearch = name.includes(keyword) || filename.includes(keyword);
 
-    const visibleAnalyses = useMemo(() => {
-        const query = search.trim().toLowerCase();
+        const matchesType =
+            resultType === "all" || analysis.availableResults?.[resultType] === true;
 
-        return analyses
-            .filter((analysis) => analysis.datasetName.toLowerCase().includes(query))
-            .filter((analysis) => matchesPeriod(analysis.createdAt, period, DEMO_REFERENCE_DATE))
-            .sort((a, b) => {
-                const dateA = new Date(a.createdAt).getTime();
-                const dateB = new Date(b.createdAt).getTime();
+        const createdAt = new Date(analysis.createdAt);
 
-                return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
+        const matchesPeriod =
+            threshold === null || (!Number.isNaN(createdAt.getTime()) && createdAt >= threshold);
+
+        return matchesSearch && matchesType && matchesPeriod;
+    });
+
+    return filtered.sort((a, b) => {
+        if (sortBy === "oldest") {
+            return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        }
+
+        if (sortBy === "name") {
+            const nameA = a.filename || a.name || "";
+            const nameB = b.filename || b.name || "";
+
+            return nameA.localeCompare(nameB, undefined, {
+                sensitivity: "base"
             });
-    }, [analyses, search, period, sortOrder]);
+        }
+
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+}
+
+// Display the authenticated user's saved analyses.
+export default function HistoryPage() {
+    const { token } = useAuth();
+
+    const [analyses, setAnalyses] = useState([]);
+    const [loading, setLoading] = useState(Boolean(token));
+    const [error, setError] = useState("");
+
+    const [search, setSearch] = useState("");
+    const [resultType, setResultType] = useState("all");
+    const [period, setPeriod] = useState("all");
+    const [sortBy, setSortBy] = useState("newest");
+
+    // Load the history list from the protected backend endpoint.
+    // Load the history list from the protected backend endpoint.
+    useEffect(() => {
+        let active = true;
+
+        async function loadHistory() {
+            try {
+                const data = await getAnalysisHistory(token);
+
+                if (!Array.isArray(data?.analyses)) {
+                    throw new Error("Invalid history response.");
+                }
+
+                if (active) {
+                    setAnalyses(data.analyses);
+                    setError("");
+                }
+            } catch (requestError) {
+                if (active) {
+                    setError(requestError.message);
+                }
+            } finally {
+                if (active) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        if (token) {
+            loadHistory();
+        }
+
+        return () => {
+            active = false;
+        };
+    }, [token]);
+
+    const visibleAnalyses = useMemo(
+        () => filterAnalyses(analyses, search, resultType, period, sortBy),
+        [analyses, search, resultType, period, sortBy]
+    );
+
+    const hasFilters = search !== "" || resultType !== "all" || period !== "all";
+
+    // Restore the default search, filter and sort settings.
+    function resetFilters() {
+        setSearch("");
+        setResultType("all");
+        setPeriod("all");
+        setSortBy("newest");
+    }
+
+    const displayError = token ? error : "Please sign in to view your analysis history.";
+
+    const isLoading = Boolean(token) && loading;
+
+    const visibleList = token ? visibleAnalyses : [];
 
     return (
         <main className="history-page">
-            <header className="history-heading">
-                <span className="history-eyebrow">SAVED RESULTS</span>
+            <div className="history-page__content">
+                <h1 className="history-page__title">Analysis History</h1>
 
-                <h1>Analysis history</h1>
-            </header>
+                <div className="history-page__toolbar">
+                    <div className="history-page__search">
+                        <input
+                            type="search"
+                            aria-label="Search analyses"
+                            placeholder="Search analyses..."
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                        />
 
-            <div className="history-controls">
-                <div className="history-search">
-                    <label htmlFor="history-search">Search by dataset name</label>
+                        <svg
+                            width="19"
+                            height="19"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                    </div>
 
-                    <input
-                        id="history-search"
-                        type="search"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search analyses..."
-                    />
+                    <details className="history-page__dropdown">
+                        <summary className="history-page__toolbar-button">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M4 5h16l-6 7v6l-4 2v-8z" />
+                            </svg>
+                            Filter
+                            {(resultType !== "all" || period !== "all") && (
+                                <span className="history-page__filter-dot" />
+                            )}
+                        </summary>
+
+                        <div className="history-page__dropdown-panel">
+                            <label htmlFor="history-result-type">Result type</label>
+
+                            <select
+                                id="history-result-type"
+                                value={resultType}
+                                onChange={(event) => setResultType(event.target.value)}
+                            >
+                                <option value="all">All analyses</option>
+                                <option value="eda">EDA</option>
+                                <option value="forecast">Forecast</option>
+                                <option value="segmentation">Segmentation</option>
+                            </select>
+
+                            <label htmlFor="history-period">Date created</label>
+
+                            <select
+                                id="history-period"
+                                value={period}
+                                onChange={(event) => setPeriod(event.target.value)}
+                            >
+                                <option value="all">All time</option>
+                                <option value="7">Last 7 days</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                            </select>
+                        </div>
+                    </details>
+
+                    <details className="history-page__dropdown">
+                        <summary className="history-page__toolbar-button">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M4 6h16M7 12h10M10 18h4" />
+                            </svg>
+                            Sort
+                        </summary>
+
+                        <div className="history-page__dropdown-panel">
+                            <label htmlFor="history-sort">Sort by</label>
+
+                            <select
+                                id="history-sort"
+                                value={sortBy}
+                                onChange={(event) => setSortBy(event.target.value)}
+                            >
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                                <option value="name">Name A–Z</option>
+                            </select>
+                        </div>
+                    </details>
                 </div>
 
-                <div className="history-control">
-                    <label htmlFor="history-period">Filter by date</label>
+                {!isLoading && !displayError && (
+                    <div className="history-page__results-info">
+                        <span>
+                            Showing {visibleList.length} of {analyses.length} analyses
+                        </span>
 
-                    <select
-                        id="history-period"
-                        value={period}
-                        onChange={(event) => setPeriod(event.target.value)}
-                    >
-                        <option value="all">All time</option>
-                        <option value="7">Last 7 days</option>
-                        <option value="30">Last 30 days</option>
-                    </select>
-                </div>
+                        {hasFilters && (
+                            <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="history-page__reset"
+                            >
+                                Clear filters
+                            </button>
+                        )}
+                    </div>
+                )}
 
-                <div className="history-control">
-                    <label htmlFor="history-sort">Sort by date</label>
+                {isLoading && (
+                    <p className="history-page__message" role="status">
+                        Loading analysis history...
+                    </p>
+                )}
 
-                    <select
-                        id="history-sort"
-                        value={sortOrder}
-                        onChange={(event) => setSortOrder(event.target.value)}
-                    >
-                        <option value="newest">Newest first</option>
-                        <option value="oldest">Oldest first</option>
-                    </select>
-                </div>
+                {!isLoading && displayError && (
+                    <p className="history-page__message history-page__message--error" role="alert">
+                        {displayError}
+                    </p>
+                )}
+
+                {!isLoading && !displayError && analyses.length === 0 && (
+                    <div className="history-page__empty">
+                        <h2>No saved analyses yet</h2>
+                        <p>Analyses performed in server-side mode will appear here.</p>
+                    </div>
+                )}
+
+                {!isLoading && !displayError && analyses.length > 0 && visibleList.length === 0 && (
+                    <div className="history-page__empty">
+                        <h2>No matching analyses</h2>
+                        <p>Try another search or change your filters.</p>
+                    </div>
+                )}
+
+                {!isLoading && !displayError && (
+                    <div className="history-page__list">
+                        {visibleList.map((analysis) => (
+                            <HistoryCard key={analysis.id} analysis={analysis} />
+                        ))}
+                    </div>
+                )}
             </div>
-
-            <section className="history-results" aria-labelledby="history-results-title">
-                <div className="history-results-heading">
-                    <h2 id="history-results-title">Search results</h2>
-
-                    <span role="status" aria-live="polite">
-                        {visibleAnalyses.length} results
-                    </span>
-                </div>
-
-                <AnalysisHistoryList analyses={visibleAnalyses} />
-            </section>
         </main>
     );
 }

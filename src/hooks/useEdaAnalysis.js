@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../api/apiClient.js";
 
 // Run EDA in the selected computation environment.
-export function useEdaAnalysis({ upload, token, enabled = true }) {
+export function useEdaAnalysis({ upload, token, enabled = true, historySessionKey = null }) {
     const [eda, setEda] = useState(null);
     const [metrics, setMetrics] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -18,6 +18,8 @@ export function useEdaAnalysis({ upload, token, enabled = true }) {
         confirmedMapping,
         formats
     } = upload;
+
+    const filename = upload?.file?.name ?? null;
 
     // Allow users to retry analysis after an error.
     function retry() {
@@ -57,7 +59,9 @@ export function useEdaAnalysis({ upload, token, enabled = true }) {
                 rows: fullRows,
                 columns,
                 mapping: confirmedMapping,
-                formats
+                formats,
+                ...(historySessionKey ? { sessionKey: historySessionKey } : {}),
+                ...(filename ? { filename } : {})
             };
 
             // Measure the actual size of the JSON request.
@@ -146,6 +150,8 @@ export function useEdaAnalysis({ upload, token, enabled = true }) {
         confirmedMapping,
         formats,
         token,
+        historySessionKey,
+        filename,
         retryCount
     ]);
 

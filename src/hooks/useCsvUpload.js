@@ -26,8 +26,8 @@ export function useCsvUpload() {
     const [previewLoading, setPreviewLoading] = useState(false);
     const [processing, setProcessing] = useState(false);
     const [fileVersion, setFileVersion] = useState(0);
-    // Identify changes that invalidate calculated analytics.
     const [analysisVersion, setAnalysisVersion] = useState(0);
+    const [historySessionKey, setHistorySessionKey] = useState(null);
     const [formats, setFormats] = useState({ ...initialFormats });
     const [formatDetection, setFormatDetection] = useState(null);
     const [validationResult, setValidationResult] = useState(null);
@@ -59,6 +59,7 @@ export function useCsvUpload() {
         setFormats({ ...initialFormats });
         setFormatDetection(null);
         setValidationResult(null);
+        setHistorySessionKey(null);
         setProcessingMode("client");
 
         if (!selectedFile) return;
@@ -185,6 +186,7 @@ export function useCsvUpload() {
             setFormatDetection(detection);
             setFormats(suggestedFormats);
             setValidationResult(null);
+            setHistorySessionKey(null);
             setCurrentStep(3);
         } catch (err) {
             if (operationId !== operationIdRef.current) return;
@@ -211,6 +213,7 @@ export function useCsvUpload() {
         setFormatDetection(null);
         setFormats({ ...initialFormats });
         setValidationResult(null);
+        setHistorySessionKey(null);
         setAnalysisVersion((version) => version + 1);
         setError("");
     }
@@ -227,6 +230,7 @@ export function useCsvUpload() {
         setFormats(nextFormats);
         setAnalysisVersion((version) => version + 1);
         setValidationResult(null);
+        setHistorySessionKey(null);
         setError("");
     }
 
@@ -259,6 +263,8 @@ export function useCsvUpload() {
 
             if (operationId !== operationIdRef.current) return;
 
+            // Create one session identifier for the validated dataset.
+            setHistorySessionKey(crypto.randomUUID());
             setValidationResult(result);
             setCurrentStep(4);
         } catch (err) {
@@ -310,6 +316,7 @@ export function useCsvUpload() {
         processing,
         fileVersion,
         analysisVersion,
+        historySessionKey,
         formats,
         formatDetection,
         validationResult,

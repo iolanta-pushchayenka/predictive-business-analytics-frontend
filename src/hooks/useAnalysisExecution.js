@@ -7,19 +7,22 @@ import { useSegmentationAnalysis } from "./useSegmentationAnalysis.js";
 export function useAnalysisExecution({ upload, token }) {
     const [segmentationMode, setSegmentationMode] = useState("auto");
     const [segmentationK, setSegmentationK] = useState(3);
+    const historySessionKey = upload?.historySessionKey ?? null;
 
     // Calculate EDA for the current dataset.
     const edaResult = useEdaAnalysis({
         upload,
         token,
-        enabled: true
+        enabled: true,
+        historySessionKey
     });
 
     // Calculate the seven-day sales forecast for the same dataset.
     const forecastResult = useForecastAnalysis({
         upload,
         token,
-        enabled: true
+        enabled: true,
+        historySessionKey
     });
 
     // Calculate customer segmentation using automatic or manual K.
@@ -28,7 +31,8 @@ export function useAnalysisExecution({ upload, token }) {
         token,
         enabled: true,
         mode: segmentationMode,
-        k: segmentationK
+        k: segmentationK,
+        historySessionKey
     });
 
     const loading = edaResult.loading || forecastResult.loading || segmentationResult.loading;
