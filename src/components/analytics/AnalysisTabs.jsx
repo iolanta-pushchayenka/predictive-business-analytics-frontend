@@ -20,10 +20,14 @@ const tabs = [
 ];
 
 // Display navigation between the three analysis sections.
-export default function AnalysisTabs({ activeTab, onChange }) {
+export default function AnalysisTabs({ activeTab, onChange, availableTabs }) {
+    const visibleTabs = availableTabs ? tabs.filter(({ id }) => availableTabs.includes(id)) : tabs;
+
+    if (!visibleTabs.length) return null;
+
     return (
         <nav className="analysis-tabs" aria-label="Analysis sections">
-            {tabs.map(({ id, label, Icon }) => (
+            {visibleTabs.map(({ id, label, Icon }) => (
                 <button
                     key={id}
                     type="button"

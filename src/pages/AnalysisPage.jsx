@@ -2,84 +2,15 @@ import { useContext, useState } from "react";
 
 import { UploadContext } from "../context/UploadContext";
 
-import { formatMoney } from "../utils/formatMoney.js";
-
-import KpiCard from "../components/analytics/KpiCard";
-import SalesDynamicsChart from "../components/analytics/SalesDynamicsChart";
-import SalesByCategoryChart from "../components/analytics/SalesByCategoryChart.jsx";
+import EdaResultsView from "../components/analytics/EdaResultsView.jsx";
 import AnalysisTabs from "../components/analytics/AnalysisTabs";
 import ForecastResultsView from "../components/analytics/ForecastResultsView.jsx";
 import SegmentationResultsView from "../components/analytics/SegmentationResultsView.jsx";
 
 import { useAuth } from "../hooks/useAuth";
 import { useAnalysisExecution } from "../hooks/useAnalysisExecution.js";
-import BestSalesDays from "../components/analytics/BestSalesDays";
-import RevenueConcentrationChart from "../components/analytics/RevenueConcentrationChart";
 
 import "../css/Analysis.css";
-
-// Display completed EDA calculations without managing their execution.
-function EdaResults({ eda }) {
-    const {
-        totalRevenue,
-        numberOfOrders,
-        averageOrderValue,
-        uniqueCustomers,
-        monthlyChanges,
-        monthlySales,
-        dailySales,
-        salesByCategory,
-        monthlySalesByCategory,
-        dailySalesByCategory,
-        salesPerformanceHeatmap,
-        revenueConcentration
-    } = eda;
-
-    return (
-        <div className="analysis-content">
-            <div className="kpi-grid">
-                <KpiCard
-                    title="Total Sales"
-                    value={formatMoney(totalRevenue)}
-                    change={monthlyChanges?.changes?.totalSales}
-                />
-
-                <KpiCard
-                    title="Orders"
-                    value={numberOfOrders?.toLocaleString()}
-                    change={monthlyChanges?.changes?.orders}
-                />
-
-                <KpiCard
-                    title="Customers"
-                    value={uniqueCustomers?.toLocaleString()}
-                    change={monthlyChanges?.changes?.customers}
-                />
-
-                <KpiCard
-                    title="Average Order Value"
-                    value={formatMoney(averageOrderValue)}
-                    change={monthlyChanges?.changes?.averageOrderValue}
-                />
-            </div>
-
-            <div className="analysis-charts-grid">
-                <div className="analysis-charts-grid__wide">
-                    <SalesDynamicsChart monthlySales={monthlySales} dailySales={dailySales} />
-                </div>
-                <SalesByCategoryChart
-                    data={salesByCategory}
-                    monthlyData={monthlySalesByCategory}
-                    dailyData={dailySalesByCategory}
-                />
-                <RevenueConcentrationChart data={revenueConcentration} />
-                <div className="analysis-charts-grid__wide">
-                    <BestSalesDays data={salesPerformanceHeatmap} />
-                </div>
-            </div>
-        </div>
-    );
-}
 
 // Display all available analytical operations independently.
 export default function AnalysisPage() {
@@ -154,7 +85,7 @@ export default function AnalysisPage() {
                         </div>
                     </div>
                 ) : eda ? (
-                    <EdaResults eda={eda} />
+                    <EdaResultsView eda={eda} />
                 ) : (
                     <div className="analysis-content">
                         <p role="status">No EDA results available.</p>
