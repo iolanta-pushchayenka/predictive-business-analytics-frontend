@@ -13,7 +13,14 @@ function createInitialState(sessionKey = null) {
 }
 
 // Run customer segmentation and cache successful configurations in memory.
-export function useSegmentationAnalysis({ upload, token, enabled = false, mode = "auto", k = 3 }) {
+export function useSegmentationAnalysis({
+    upload,
+    token,
+    enabled = false,
+    mode = "auto",
+    k = 3,
+    historySessionKey = null
+}) {
     const rows = upload?.fullRows;
     const columns = upload?.columns;
     const mapping = upload?.confirmedMapping;
@@ -22,6 +29,7 @@ export function useSegmentationAnalysis({ upload, token, enabled = false, mode =
     const processingMode = upload?.processingMode;
     const analysisVersion = upload?.analysisVersion ?? 0;
     const runTask = upload?.runTask;
+    const filename = upload?.file?.name ?? null;
 
     // Identify the dataset, computation environment and authenticated session.
     const sessionKey = JSON.stringify([
@@ -137,7 +145,14 @@ export function useSegmentationAnalysis({ upload, token, enabled = false, mode =
                         throw new Error("Authentication is required for server-side analysis.");
                     }
 
-                    response = await requestSegmentation(payload, token);
+                    response = await requestSegmentation(
+                        {
+                            ...payload,
+                            ...(historySessionKey ? { sessionKey: historySessionKey } : {}),
+                            ...(filename ? { filename } : {})
+                        },
+                        token
+                    );
                 } else {
                     throw new Error("Unsupported computation mode.");
                 }
@@ -203,6 +218,8 @@ export function useSegmentationAnalysis({ upload, token, enabled = false, mode =
         k,
         configKey,
         sessionKey,
+        historySessionKey,
+        filename,
         retryCount
     ]);
 

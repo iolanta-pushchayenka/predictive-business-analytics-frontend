@@ -9,6 +9,7 @@ const HomePage = lazy(() => import("./pages/HomePage"));
 const UploadPage = lazy(() => import("./pages/UploadPage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const HistoryPage = lazy(() => import("./pages/HistoryPage"));
+const SavedAnalysisPage = lazy(() => import("./pages/SavedAnalysisPage"));
 
 // Load the authenticated workspace layout separately.
 const AppLayout = lazy(() => import("./components/layout/AppLayout"));
@@ -38,6 +39,7 @@ function App() {
                             <Route path="/upload" element={<UploadPage />} />
                             <Route path="/analysis" element={<AnalysisPage />} />
                             <Route path="/history" element={<HistoryPage />} />
+                            <Route path="/history/:analysisId" element={<SavedAnalysisPage />} />
                         </Route>
                     </Route>
 

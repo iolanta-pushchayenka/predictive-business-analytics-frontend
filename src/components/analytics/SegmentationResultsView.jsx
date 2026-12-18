@@ -23,7 +23,8 @@ export default function SegmentationResultsView({
     mode = "auto",
     onModeChange,
     k = 3,
-    onKChange
+    onKChange,
+    readOnly = false
 }) {
     const profiles = segmentation?.profiles ?? [];
     const metrics = segmentation?.metrics;
@@ -42,7 +43,7 @@ export default function SegmentationResultsView({
     const hasResult = Boolean(segmentation);
 
     // Keep the controls in the chart header in every UI state.
-    const controls = (
+    const controls = readOnly ? null : (
         <div className="segmentation-controls">
             <div className="segmentation-control-field">
                 <label htmlFor="segmentation-mode">Number of segments</label>
@@ -93,7 +94,7 @@ export default function SegmentationResultsView({
                 <div className="segmentation-update-error" role="alert">
                     <p>{error}</p>
 
-                    {retry && (
+                    {!readOnly && retry && (
                         <button type="button" onClick={retry}>
                             Try again
                         </button>
@@ -156,7 +157,7 @@ export default function SegmentationResultsView({
                         <div className="segmentation-status" role="alert">
                             <p>{error}</p>
 
-                            {retry && (
+                            {!readOnly && retry && (
                                 <button type="button" onClick={retry}>
                                     Try again
                                 </button>

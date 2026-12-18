@@ -1,0 +1,470 @@
+/* Main History page */
+.history-page {
+    min-height: 100%;
+    padding: 38px 40px 64px;
+    background: #f9f7fc;
+    font-family: "Roboto", Arial, sans-serif;
+    color: #17141c;
+}
+
+.history-page *,
+.history-page *::before,
+.history-page *::after {
+    box-sizing: border-box;
+}
+
+.history-page__content {
+    width: 100%;
+    max-width: 1000px;
+}
+
+.history-page__title {
+    margin: 0 0 18px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* Search and filtering toolbar */
+.history-page__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.history-page__search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 300px;
+    width: 100%;
+    max-width: 458px;
+    min-height: 56px;
+    padding: 0 17px;
+    background: #fff;
+    border: 1px solid #7950a3;
+    border-radius: 10px;
+    color: #49454f;
+}
+
+.history-page__search:focus-within {
+    border-color: #9b70d9;
+    box-shadow: 0 0 0 3px rgba(155, 112, 217, 0.13);
+}
+
+.history-page__search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 12px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    color: #17141c;
+}
+
+.history-page__search input::placeholder {
+    color: #77717d;
+}
+
+.history-page__search svg {
+    flex-shrink: 0;
+}
+
+.history-page__dropdown {
+    position: relative;
+}
+
+.history-page__toolbar-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 45px;
+    padding: 0 16px;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 9px;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.history-page__toolbar-button::-webkit-details-marker {
+    display: none;
+}
+
+.history-page__toolbar-button:hover,
+.history-page__dropdown[open] .history-page__toolbar-button {
+    border-color: #7950a3;
+    color: #7950a3;
+}
+
+.history-page__filter-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #7950a3;
+}
+
+.history-page__dropdown-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 225px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e6deee;
+    border-radius: 12px;
+    box-shadow: 0 8px 22px rgba(45, 28, 62, 0.14);
+}
+
+.history-page__dropdown-panel label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #5c5364;
+}
+
+.history-page__dropdown-panel select {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px;
+    border: 1px solid #d5c9e0;
+    border-radius: 7px;
+    background: #fff;
+    font: inherit;
+    font-size: 12px;
+    color: #17141c;
+}
+
+.history-page__results-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    max-width: 596px;
+    margin: 4px 0 15px;
+    font-size: 12px;
+    color: #77717d;
+}
+
+.history-page__reset {
+    padding: 4px 0;
+    border: none;
+    background: transparent;
+    color: #7950a3;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* History cards list */
+.history-page__list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+}
+
+/* Individual analysis card */
+.history-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 15px;
+    width: 100%;
+    max-width: 596px;
+    min-height: 148px;
+    padding: 16px 31px 18px;
+    background: #fff;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.history-card:hover,
+.history-card:focus-within {
+    border-color: #9b70d9;
+    box-shadow: 0 8px 14px rgba(155, 112, 217, 0.22);
+    transform: translateY(-2px);
+}
+
+.history-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    min-width: 0;
+}
+
+.history-card__main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+}
+
+.history-card__title {
+    min-width: 0;
+    overflow: hidden;
+    margin: 0;
+    color: #000;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: 0.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-card__badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.history-card__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 17px;
+    padding: 2px 9px;
+    border-radius: 9px;
+    background: rgba(155, 112, 217, 0.3);
+    color: #17141c;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.history-card__date {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+    font-size: 11px;
+    color: rgba(0, 0, 0, 0.8);
+}
+
+.history-card__date-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.history-card__created-time {
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+/* Card statistics and Open analysis button */
+.history-card__bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.history-card__statistics {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.history-card__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.history-card__stat span {
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.3px;
+    color: rgba(0, 0, 0, 0.55);
+}
+
+.history-card__stat strong {
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.3px;
+    color: #000;
+}
+
+.history-card__open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex-shrink: 0;
+    min-height: 30px;
+    padding: 5px 13px;
+    border: none;
+    border-radius: 30px;
+    background: #7950a3;
+    color: #fff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.history-card__open:hover {
+    background: #653e8c;
+}
+
+.history-card__open:focus-visible,
+.history-page__toolbar-button:focus-visible,
+.history-page__reset:focus-visible {
+    outline: 3px solid #9b70d9;
+    outline-offset: 3px;
+}
+
+.history-card__open span {
+    font-size: 9px;
+}
+
+/* Loading, error and empty states */
+.history-page__message,
+.history-page__empty {
+    width: 100%;
+    max-width: 596px;
+    padding: 24px;
+    border-radius: 16px;
+    background: #fff;
+    color: #5c5364;
+    font-size: 14px;
+}
+
+.history-page__message--error {
+    color: #a52b48;
+}
+
+.history-page__empty h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.history-page__empty p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .history-page {
+        padding: 28px 24px 48px;
+    }
+
+    .history-page__search {
+        max-width: none;
+    }
+
+    .history-card {
+        max-width: 100%;
+    }
+
+    .history-page__results-info {
+        max-width: none;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .history-page {
+        padding: 22px 15px 40px;
+    }
+
+    .history-page__title {
+        font-size: 19px;
+    }
+
+    .history-page__toolbar {
+        gap: 10px;
+    }
+
+    .history-page__search {
+        flex-basis: 100%;
+        min-height: 48px;
+    }
+
+    .history-page__toolbar-button {
+        min-height: 40px;
+    }
+
+    .history-card {
+        padding: 17px;
+        gap: 16px;
+    }
+
+    .history-card__top {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .history-card__main {
+        width: 100%;
+        gap: 10px;
+    }
+
+    .history-card__date {
+        align-items: flex-start;
+    }
+
+    .history-card__bottom {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+    }
+
+    .history-card__statistics {
+        justify-content: flex-start;
+        gap: 20px;
+    }
+
+    .history-card__open {
+        width: 100%;
+        min-height: 39px;
+        font-size: 12px;
+    }
+
+    .history-page__dropdown-panel {
+        width: min(225px, calc(100vw - 30px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .history-card,
+    .history-card__open {
+        transition: none;
+    }
+}

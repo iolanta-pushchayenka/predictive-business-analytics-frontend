@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useMatch } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import "../../css/Layout.css";
@@ -19,7 +19,10 @@ export default function AppLayout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const location = useLocation();
 
-    const pageTitle = pageTitles[location.pathname] || "Workspace";
+    const savedAnalysis = useMatch("/history/:analysisId");
+    const pageTitle = savedAnalysis
+        ? "Saved analysis"
+        : pageTitles[location.pathname] || "Workspace";
 
     const upload = useCsvUpload();
 
