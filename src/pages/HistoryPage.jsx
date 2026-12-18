@@ -63,6 +63,8 @@ export default function HistoryPage() {
     const [analyses, setAnalyses] = useState([]);
     const [loading, setLoading] = useState(Boolean(token));
     const [error, setError] = useState("");
+    // Track which authenticated session owns the loaded history.
+    const [loadedForToken, setLoadedForToken] = useState(null);
 
     const [search, setSearch] = useState("");
     const [resultType, setResultType] = useState("all");
@@ -70,10 +72,18 @@ export default function HistoryPage() {
     const [sortBy, setSortBy] = useState("newest");
 
     // Load the history list from the protected backend endpoint.
-    // Load the history list from the protected backend endpoint.
+
+    // Load the history for the current authenticated session.
     useEffect(() => {
         let active = true;
 
+        if (!token) {
+            return () => {
+                active = false;
+            };
+        }
+
+        // Request analyses belonging to the current session.
         async function loadHistory() {
             try {
                 const data = await getAnalysisHistory(token);
@@ -88,18 +98,22 @@ export default function HistoryPage() {
                 }
             } catch (requestError) {
                 if (active) {
-                    setError(requestError.message);
+                    setAnalyses([]);
+                    setError(
+                        requestError instanceof Error
+                            ? requestError.message
+                            : "Failed to load analysis history."
+                    );
                 }
             } finally {
                 if (active) {
+                    setLoadedForToken(token);
                     setLoading(false);
                 }
             }
         }
 
-        if (token) {
-            loadHistory();
-        }
+        loadHistory();
 
         return () => {
             active = false;
@@ -121,11 +135,18 @@ export default function HistoryPage() {
         setSortBy("newest");
     }
 
-    const displayError = token ? error : "Please sign in to view your analysis history.";
+    // Show analyses only for the current authenticated session.
+    const belongsToCurrentSession = Boolean(token) && loadedForToken === token;
 
-    const isLoading = Boolean(token) && loading;
+    const displayError = !token
+        ? "Please sign in to view your analysis history."
+        : belongsToCurrentSession
+          ? error
+          : "";
 
-    const visibleList = token ? visibleAnalyses : [];
+    const isLoading = Boolean(token) && (loading || !belongsToCurrentSession);
+
+    const visibleList = belongsToCurrentSession ? visibleAnalyses : [];
 
     return (
         <main className="history-page">
