@@ -13,6 +13,7 @@
         "test:coverage": "vitest run --coverage"
     },
     "dependencies": {
+        "analytics-core": "github:iolanta-pushchayenka/analytics-core#0d3d013360af65102c734edb23eeab700169b65d",
         "lucide-react": "^1.75.0",
         "papaparse": "^5.7.1",
         "react": "^19.3.1",
