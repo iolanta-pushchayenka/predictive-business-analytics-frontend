@@ -113,7 +113,8 @@ export default function HistoryPage() {
             }
         }
 
-        loadHistory();
+        // Start loading; request errors are handled inside loadHistory().
+        void loadHistory();
 
         return () => {
             active = false;

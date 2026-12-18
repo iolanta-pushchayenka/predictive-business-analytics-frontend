@@ -66,7 +66,8 @@ export function useSavedAnalysis({ analysisId, token }) {
             }
         }
 
-        load();
+        // Start loading; request and data errors are handled inside load().
+        void load();
         return () => {
             active = false;
         };
