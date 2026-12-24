@@ -10,6 +10,10 @@ const UploadPage = lazy(() => import("./pages/UploadPage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const HistoryPage = lazy(() => import("./pages/HistoryPage"));
 const SavedAnalysisPage = lazy(() => import("./pages/SavedAnalysisPage"));
+const BenchmarkPage =
+    import.meta.env.VITE_RESEARCH_BENCHMARK === "true"
+        ? lazy(() => import("./research/BenchmarkPage.jsx"))
+        : null;
 
 // Load the authenticated workspace layout separately.
 const AppLayout = lazy(() => import("./components/layout/AppLayout"));
@@ -32,6 +36,9 @@ function App() {
 
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
+                    {BenchmarkPage && (
+                        <Route path="/research/benchmark" element={<BenchmarkPage />} />
+                    )}
 
                     <Route element={<AppLayout />}>
                         <Route element={<ProtectedRoute />}>

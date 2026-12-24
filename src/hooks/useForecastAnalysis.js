@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { requestForecast } from "../api/forecastApi.js";
+import { operationMetrics } from "../utils/operationMetrics.js";
 
 // Run forecasting and prepare historical data for its visualization.
 export function useForecastAnalysis({ upload, token, enabled = false, historySessionKey = null }) {
@@ -12,6 +13,7 @@ export function useForecastAnalysis({ upload, token, enabled = false, historySes
     });
 
     const [retryCount, setRetryCount] = useState(0);
+    const trial = upload?.trial;
     const filename = upload?.file?.name ?? null;
 
     const rows = upload?.fullRows;
@@ -52,13 +54,6 @@ export function useForecastAnalysis({ upload, token, enabled = false, historySes
                 return;
             }
 
-            const payload = {
-                rows,
-                columns,
-                mapping,
-                formats
-            };
-
             setState({
                 forecast: null,
                 historicalPoints: [],
@@ -68,6 +63,8 @@ export function useForecastAnalysis({ upload, token, enabled = false, historySes
             });
 
             try {
+                const startTime = performance.now();
+                const payload = { rows, columns, mapping, formats };
                 let response;
 
                 if (processingMode === "client") {
@@ -103,6 +100,13 @@ export function useForecastAnalysis({ upload, token, enabled = false, historySes
                     throw new Error("The forecasting response is empty.");
                 }
 
+                const metrics = operationMetrics(
+                    response.metrics,
+                    processingMode,
+                    "forecastMs",
+                    performance.now() - startTime
+                );
+
                 // Build historical chart points without contacting the backend.
                 const historyResponse = await runTask("BUILD_FORECAST_HISTORY", payload);
 
@@ -111,11 +115,12 @@ export function useForecastAnalysis({ upload, token, enabled = false, historySes
                 setState({
                     forecast,
                     historicalPoints: historyResponse.result,
-                    metrics: response.metrics ?? null,
+                    metrics,
                     loading: false,
                     error: null
                 });
             } catch (error) {
+                if (active) trial?.finish("forecast_error");
                 if (!active) return;
 
                 setState({
@@ -131,7 +136,8 @@ export function useForecastAnalysis({ upload, token, enabled = false, historySes
             }
         }
 
-        calculateForecast();
+        if (trial) trial.launch(() => active, calculateForecast);
+        else calculateForecast();
 
         // Prevent outdated asynchronous results from updating React state.
         return () => {
@@ -148,6 +154,7 @@ export function useForecastAnalysis({ upload, token, enabled = false, historySes
         runTask,
         token,
         historySessionKey,
+        trial,
         filename,
         retryCount
     ]);

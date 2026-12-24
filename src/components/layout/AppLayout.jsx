@@ -16,6 +16,15 @@ const pageTitles = {
 
 // Render the shared layout for authenticated workspace pages.
 export default function AppLayout() {
+    const upload = useCsvUpload();
+    return (
+        <Workspace upload={upload}>
+            <Outlet />
+        </Workspace>
+    );
+}
+
+export function Workspace({ upload, children, title }) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const location = useLocation();
 
@@ -23,8 +32,6 @@ export default function AppLayout() {
     const pageTitle = savedAnalysis
         ? "Saved analysis"
         : pageTitles[location.pathname] || "Workspace";
-
-    const upload = useCsvUpload();
 
     // Close the mobile menu using the Escape key.
     useEffect(() => {
@@ -47,15 +54,13 @@ export default function AppLayout() {
 
             <div className="app-main">
                 <Header
-                    pageTitle={pageTitle}
+                    pageTitle={title ?? pageTitle}
                     isMenuOpen={isSidebarOpen}
                     onMenuClick={() => setIsSidebarOpen((open) => !open)}
                 />
 
                 <main className="app-content" id="main-content">
-                    <UploadContext.Provider value={upload}>
-                        <Outlet />
-                    </UploadContext.Provider>
+                    <UploadContext.Provider value={upload}>{children}</UploadContext.Provider>
                 </main>
             </div>
         </div>

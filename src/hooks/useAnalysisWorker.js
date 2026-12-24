@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { durationMs } from "../utils/operationMetrics.js";
 
 // Create a recognizable error for cancelled Worker tasks.
 function createAbortError() {
@@ -55,7 +56,7 @@ export function useAnalysisWorker() {
             pendingRequestsRef.current.delete(id);
 
             // Measure the complete request-response duration.
-            const totalTimeMs = performance.now() - request.startTime;
+            const totalTimeMs = durationMs(performance.now() - request.startTime);
 
             const taskMetrics = {
                 ...metrics,
@@ -77,7 +78,7 @@ export function useAnalysisWorker() {
                 if (import.meta.env.DEV) {
                     console.log(`[Web Worker] ${request.taskType}`, {
                         computationMs: taskMetrics.computationMs?.toFixed(2),
-                        totalTimeMs: taskMetrics.totalTimeMs.toFixed(2)
+                        totalTimeMs: taskMetrics.totalTimeMs?.toFixed(2)
                     });
                 }
 

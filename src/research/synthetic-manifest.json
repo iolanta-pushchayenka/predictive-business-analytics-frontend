@@ -1,0 +1,87 @@
+{
+    "mapping": {
+        "date": "Date",
+        "amount": "Amount",
+        "customerId": "Customer ID",
+        "orderId": "Order ID",
+        "category": "Category"
+    },
+    "formats": {
+        "date": "YMD_DASH",
+        "amount": "dot"
+    },
+    "options": {
+        "mode": "manual",
+        "k": 3,
+        "seed": 42,
+        "maxIterations": 100,
+        "tolerance": 0.000001
+    },
+    "datasets": [
+        {
+            "id": "D1",
+            "schemaVersion": 1,
+            "generatorSeed": 20261224,
+            "rowCount": 1000,
+            "validRows": 1000,
+            "eligibleCustomers": 200,
+            "calendarDays": 365,
+            "csvBytes": 37088,
+            "sha256": "95ea7c7588fdec3d6999cef4dd201f6cf7c364180768914f224257fb3e0ad50c",
+            "startDate": "2025-01-01",
+            "endDate": "2025-12-31"
+        },
+        {
+            "id": "D2",
+            "schemaVersion": 1,
+            "generatorSeed": 20261224,
+            "rowCount": 5000,
+            "validRows": 5000,
+            "eligibleCustomers": 200,
+            "calendarDays": 365,
+            "csvBytes": 186368,
+            "sha256": "aac11cdfda9c22eb4193c42a28d303121abe86eee86ee973a07ba7692f2c36dd",
+            "startDate": "2025-01-01",
+            "endDate": "2025-12-31"
+        },
+        {
+            "id": "D3",
+            "schemaVersion": 1,
+            "generatorSeed": 20261224,
+            "rowCount": 10000,
+            "validRows": 10000,
+            "eligibleCustomers": 200,
+            "calendarDays": 365,
+            "csvBytes": 373171,
+            "sha256": "81f279ebfbfb94b2a6a8ddb07fe3c5ee788226acc8d1f1f0dee0ead00efa6be7",
+            "startDate": "2025-01-01",
+            "endDate": "2025-12-31"
+        },
+        {
+            "id": "D4",
+            "schemaVersion": 1,
+            "generatorSeed": 20261224,
+            "rowCount": 25000,
+            "validRows": 25000,
+            "eligibleCustomers": 200,
+            "calendarDays": 365,
+            "csvBytes": 932602,
+            "sha256": "0fc8d1d36d34831cd224e287b0cb37dda5620dc07f66ef3482262ee1a5d330dc",
+            "startDate": "2025-01-01",
+            "endDate": "2025-12-31"
+        },
+        {
+            "id": "D5",
+            "schemaVersion": 1,
+            "generatorSeed": 20261224,
+            "rowCount": 50000,
+            "validRows": 50000,
+            "eligibleCustomers": 200,
+            "calendarDays": 365,
+            "csvBytes": 1865282,
+            "sha256": "2bbfbc99b5edbb1ecfe4489fe92f702cc2cca3e0270bb0a60b9e780c14e0f89a",
+            "startDate": "2025-01-01",
+            "endDate": "2025-12-31"
+        }
+    ]
+}

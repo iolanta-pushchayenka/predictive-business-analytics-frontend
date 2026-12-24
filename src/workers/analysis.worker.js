@@ -11,9 +11,18 @@ import {
 } from "analytics-core";
 
 import { buildDailyRevenue } from "../utils/buildDailyRevenue.js";
+import { durationMs } from "../utils/operationMetrics.js";
+
+// The measured analytics-core functions are synchronous.
+function measure(metrics, field, calculate) {
+    const start = performance.now();
+    const result = calculate();
+    metrics[field] = durationMs(performance.now() - start);
+    return result;
+}
 
 // Execute a supported analysis task inside the Web Worker.
-async function executeTask(type, payload) {
+async function executeTask(type, payload, metrics) {
     console.count(`[Worker task] ${type}`);
     switch (type) {
         case "PARSE_PREVIEW":
@@ -49,19 +58,24 @@ async function executeTask(type, payload) {
         }
 
         case "CALCULATE_EDA":
-            return calculateEda(payload);
+            metrics.preparationMs = null;
+            return measure(metrics, "operationComputeMs", () => calculateEda(payload));
 
         case "CALCULATE_FORECAST": {
             const { rows, columns, mapping, formats } = payload;
 
             // Validate and normalize the dataset using the shared preparation pipeline.
-            const preparedDataset = validateDataset(rows, columns, mapping, formats);
+            const preparedDataset = measure(metrics, "preparationMs", () =>
+                validateDataset(rows, columns, mapping, formats)
+            );
 
             // Select records eligible for daily sales forecasting.
             const { rows: forecastRows } = selectAnalysisRows(preparedDataset, "dailySalesTrends");
 
             // Run the forecasting model using the same library as the backend.
-            const forecast = runForecast(forecastRows);
+            const forecast = measure(metrics, "operationComputeMs", () =>
+                runForecast(forecastRows)
+            );
 
             return {
                 forecast,
@@ -73,7 +87,9 @@ async function executeTask(type, payload) {
             const { rows, columns, mapping, formats, options } = payload;
 
             // Validate and prepare CSV records using the shared library.
-            const preparedDataset = validateDataset(rows, columns, mapping, formats);
+            const preparedDataset = measure(metrics, "preparationMs", () =>
+                validateDataset(rows, columns, mapping, formats)
+            );
 
             // Customer segmentation requires customer and order identifiers.
             if (!mapping.customerId || !mapping.orderId) {
@@ -81,10 +97,8 @@ async function executeTask(type, payload) {
             }
 
             // Run RFM segmentation and K-means entirely in the browser.
-            const segmentation = runSegmentation(
-                preparedDataset.preparedRows,
-                mapping,
-                options ?? {}
+            const segmentation = measure(metrics, "operationComputeMs", () =>
+                runSegmentation(preparedDataset.preparedRows, mapping, options ?? {})
             );
 
             return {
@@ -97,7 +111,9 @@ async function executeTask(type, payload) {
             const { rows, columns, mapping, formats } = payload;
 
             // Prepare the same eligible sales records used for forecasting.
-            const preparedDataset = validateDataset(rows, columns, mapping, formats);
+            const preparedDataset = measure(metrics, "preparationMs", () =>
+                validateDataset(rows, columns, mapping, formats)
+            );
 
             const { rows: salesRows } = selectAnalysisRows(preparedDataset, "dailySalesTrends");
 
@@ -115,19 +131,18 @@ self.onmessage = async (event) => {
     const { id, type, payload } = event.data ?? {};
 
     try {
+        const metrics = {};
         const startTime = performance.now();
 
-        const result = await executeTask(type, payload);
+        const result = await executeTask(type, payload, metrics);
 
-        const computationMs = performance.now() - startTime;
+        metrics.computationMs = durationMs(performance.now() - startTime);
 
         self.postMessage({
             id,
             type: "SUCCESS",
             result,
-            metrics: {
-                computationMs
-            }
+            metrics
         });
     } catch (error) {
         self.postMessage({

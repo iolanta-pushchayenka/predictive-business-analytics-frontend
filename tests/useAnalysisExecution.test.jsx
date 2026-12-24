@@ -12,6 +12,7 @@ vi.mock("../src/api/apiClient.js", () => ({ apiRequest: vi.fn() }));
 
 afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
     apiRequest.mockReset();
 });
 
@@ -44,6 +45,87 @@ const metrics = { computationMs: 8 };
 const finished = (result) => waitFor(() => expect(result.current.loading).toBe(false));
 
 describe("useAnalysisExecution", () => {
+    it.each(["client", "server"])(
+        "ends %s forecast latency before chart history",
+        async (processingMode) => {
+            let time = 50;
+            vi.spyOn(performance, "now").mockImplementation(() => time);
+            const upload = createUpload({ processingMode });
+            const respond = async () => {
+                time += 13;
+                return {
+                    forecast,
+                    metrics: { operationComputeMs: 4, forecastMs: 6, preparationMs: 2, totalMs: 11 }
+                };
+            };
+            apiRequest.mockImplementation(respond);
+            upload.runTask.mockImplementation(async (type) => {
+                if (type === "CALCULATE_FORECAST") return respond();
+                time += 100;
+                return { result: points, metrics: { preparationMs: 80 } };
+            });
+            const { result } = renderHook(() =>
+                useForecastAnalysis({ upload, token: "token", enabled: true })
+            );
+            await finished(result);
+            expect(result.current.metrics).toMatchObject({
+                mode: processingMode,
+                operationLatencyMs: 13,
+                operationComputeMs: processingMode === "client" ? 4 : 6,
+                preparationMs: 2,
+                totalMs: 11
+            });
+            expect(time).toBe(163);
+        }
+    );
+
+    it("selects only the endpoint-specific server timing and preserves raw fields", async () => {
+        const upload = createUpload({ processingMode: "server" });
+        upload.runTask.mockResolvedValue({ result: points });
+        const timings = {
+            totalMs: 90,
+            edaMs: 0,
+            forecastMs: 4,
+            segmentationMs: 8,
+            preparationMs: 3
+        };
+        apiRequest.mockResolvedValue({ eda, forecast, segmentation, metrics: timings });
+        const { result } = renderHook(() => useAnalysisExecution({ upload, token: "token" }));
+        await finished(result);
+        for (const [key, operationComputeMs] of [
+            ["eda", 0],
+            ["forecast", 4],
+            ["segmentation", 8]
+        ]) {
+            expect(result.current[key].metrics).toMatchObject({
+                ...timings,
+                mode: "server",
+                operationComputeMs,
+                operationLatencyMs: expect.any(Number)
+            });
+        }
+    });
+
+    it("leaves missing and invalid server durations unavailable even with totals", async () => {
+        const upload = createUpload({ processingMode: "server" });
+        upload.runTask.mockResolvedValue({ result: points });
+        apiRequest.mockResolvedValue({
+            eda,
+            forecast,
+            segmentation,
+            metrics: { totalMs: 50, forecastMs: NaN, segmentationMs: Infinity, preparationMs: "3" }
+        });
+        const { result } = renderHook(() => useAnalysisExecution({ upload, token: "token" }));
+        await finished(result);
+        for (const key of ["eda", "forecast", "segmentation"]) {
+            expect(result.current[key].metrics).toMatchObject({
+                operationComputeMs: null,
+                preparationMs: null,
+                totalMs: 50
+            });
+        }
+    });
+
     it("reports distinct fallback errors for Worker failures without messages", async () => {
         const upload = createUpload();
         upload.runTask.mockRejectedValue(new Error());
@@ -83,7 +165,14 @@ describe("useAnalysisExecution", () => {
         await waitFor(() => expect(result.current.eda.loading).toBe(false));
         expect(result.current.eda).toMatchObject({
             eda,
-            metrics: { edaMs: 8, mode: "client", elapsedMs: expect.any(Number) }
+            metrics: {
+                edaMs: 8,
+                computationMs: 8,
+                operationComputeMs: null,
+                preparationMs: null,
+                mode: "client",
+                elapsedMs: expect.any(Number)
+            }
         });
         expect(result.current.segmentation).toMatchObject({ segmentation, loading: false });
         expect(upload.runTask).toHaveBeenCalledWith("BUILD_FORECAST_HISTORY", payload);
@@ -395,7 +484,12 @@ describe("useSegmentationAnalysis recovery", () => {
         expect(result.current).toMatchObject({
             segmentation: { settings: { k: 5 } },
             error: null,
-            metrics: null
+            metrics: {
+                mode: "client",
+                operationComputeMs: null,
+                preparationMs: null,
+                operationLatencyMs: expect.any(Number)
+            }
         });
         expect(upload.runTask).toHaveBeenCalledTimes(3);
     });

@@ -137,7 +137,11 @@ export default function UploadPage() {
                         <Button
                             variant="primary"
                             arrow="right"
-                            onClick={() => navigate("/analysis")}
+                            ref={upload.trial?.continueRef}
+                            onClick={() => {
+                                if (upload.trial) upload.trial.continueToAnalysis(navigate);
+                                else navigate("/analysis");
+                            }}
                             disabled={
                                 busy ||
                                 upload.validationResult?.integrity?.status !== "passed" ||
