@@ -73,7 +73,7 @@
 
 .app-nav-item {
     gap: 13px;
-    min-height: 36px;
+    min-height: 44px;
     padding: 5px 14px;
     border-radius: 9px;
     color: #665e71;
@@ -119,7 +119,7 @@
 }
 
 .app-header-label {
-    color: #948b9e;
+    color: #665a75;
     font-size: 12px;
     font-weight: 500;
 }
@@ -172,12 +172,14 @@
         width: min(280px, 85vw);
         min-height: 0;
         overflow-y: auto;
+        visibility: hidden;
         transform: translateX(-100%);
         transition: transform 0.2s ease;
         box-shadow: 8px 0 25px rgba(0, 0, 0, 0.05);
     }
 
     .app-sidebar--open {
+        visibility: visible;
         transform: translateX(0);
     }
 

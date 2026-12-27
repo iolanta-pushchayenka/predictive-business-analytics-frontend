@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
     autoUpdate,
     flip,
@@ -15,12 +15,10 @@ import "./ChartHeading.css";
 
 const CLUSTER_COLORS = ["#C4B5FD", "#9B70D9", "#6D28D9", "#7C3AED", "#4C1D95"];
 
-const WIDTH = 820;
-const HEIGHT = 330;
-const LEFT = 58;
-const RIGHT = 790;
-const TOP = 24;
-const BOTTOM = 270;
+const compact = new Intl.NumberFormat("en-US", {
+    notation: "compact",
+    maximumSignificantDigits: 3
+});
 
 const formatNumber = (value) =>
     Number(value).toLocaleString("en-US", {
@@ -112,6 +110,35 @@ export default function SegmentationScatterPlot({
     }, [customers]);
 
     const { points, xMax, yMax, xTicks, yTicks } = chartData;
+    const container = useRef(null);
+    const [mobileWidth, setMobileWidth] = useState(0);
+    const hasPoints = points.length > 0;
+    useLayoutEffect(() => {
+        if (!hasPoints || !window.matchMedia) return;
+        const media = window.matchMedia("(max-width: 767px)");
+        const node = container.current;
+        const measure = () => setMobileWidth(media.matches ? node.clientWidth : 0);
+        const observer = new ResizeObserver(measure);
+        observer.observe(node);
+        media.addEventListener("change", measure);
+        measure();
+        return () => {
+            observer.disconnect();
+            media.removeEventListener("change", measure);
+        };
+    }, [hasPoints]);
+
+    // On phones, keep one SVG unit per CSS pixel, including after rotation.
+    const mobile = mobileWidth > 0;
+    const WIDTH = mobileWidth || 820;
+    const HEIGHT = mobile ? 360 : 330;
+    const LEFT = mobile ? 52 : 58;
+    const RIGHT = mobile ? WIDTH - 24 : 790;
+    const TOP = mobile ? 36 : 24;
+    const BOTTOM = mobile ? 300 : 270;
+    const radius = mobile ? (points.length > 150 ? 4 : 5) : 3;
+    const tickLabel = (value) =>
+        mobile && value >= 1000 ? compact.format(value) : formatNumber(value);
 
     const [activePoint, setActivePoint] = useState(null);
     const point = activePoint && points.includes(activePoint.customer) ? activePoint : null;
@@ -153,6 +180,37 @@ export default function SegmentationScatterPlot({
     const xPosition = (value) => LEFT + (value / xMax) * (RIGHT - LEFT);
 
     const yPosition = (value) => BOTTOM - (value / yMax) * (BOTTOM - TOP);
+    // Reserve room for both endpoints, even when the last interval is short.
+    const frequencyTicks = mobile ? [0] : xTicks;
+    if (mobile) {
+        for (const tick of xTicks.slice(1, -1)) {
+            if (
+                xPosition(tick) - xPosition(frequencyTicks.at(-1)) >= 48 &&
+                RIGHT - xPosition(tick) >= 48
+            )
+                frequencyTicks.push(tick);
+        }
+        frequencyTicks.push(xMax);
+    }
+
+    // Spread only markers sharing a small screen cell. Keep spending exact.
+    const cells = new Map();
+    function markerX(customer, index, y) {
+        const x = xPosition(customer.frequency);
+        const clamp = (value) => Math.max(LEFT + radius, Math.min(RIGHT - radius, value));
+        if (!mobile) return clamp(x + getJitter(customer.customerId, index));
+
+        const key = Math.round(x / radius) + ":" + Math.round(y / radius);
+        const count = cells.get(key) ?? 0;
+        cells.set(key, count + 1);
+        const offsets =
+            x > RIGHT - 3 * radius
+                ? [0, -2, -1]
+                : x < LEFT + 3 * radius
+                  ? [0, 2, 1]
+                  : [0, 2, -2, 1, -1];
+        return clamp(clamp(x) + offsets[count % offsets.length] * radius);
+    }
 
     return (
         <section className="segmentation-chart-card">
@@ -169,13 +227,13 @@ export default function SegmentationScatterPlot({
                 <p>No customer data available for the chart.</p>
             ) : (
                 <>
-                    <div className="segmentation-chart-container">
+                    <div className="segmentation-chart-container" ref={container}>
                         <svg
                             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
                             role="group"
                             aria-label="Customer segmentation scatter plot: purchase frequency versus total spending, colored by segment"
                         >
-                            <text x={LEFT} y={14} className="segmentation-axis-title">
+                            <text x={LEFT} y={mobile ? 16 : 14} className="segmentation-axis-title">
                                 Total Spending
                             </text>
 
@@ -199,14 +257,14 @@ export default function SegmentationScatterPlot({
                                             textAnchor="end"
                                             className="segmentation-tick"
                                         >
-                                            {formatNumber(value)}
+                                            {tickLabel(value)}
                                         </text>
                                     </g>
                                 );
                             })}
 
                             {/* Frequency is an integer number of orders. */}
-                            {xTicks.map((value) => (
+                            {frequencyTicks.map((value) => (
                                 <text
                                     key={`x-${value}`}
                                     x={xPosition(value)}
@@ -214,7 +272,7 @@ export default function SegmentationScatterPlot({
                                     textAnchor="middle"
                                     className="segmentation-tick"
                                 >
-                                    {value}
+                                    {mobile ? tickLabel(value) : value}
                                 </text>
                             ))}
 
@@ -223,18 +281,8 @@ export default function SegmentationScatterPlot({
                                 const color =
                                     CLUSTER_COLORS[customer.cluster % CLUSTER_COLORS.length];
 
-                                const originalX = xPosition(customer.frequency);
-
-                                // Apply jitter only to the visual position.
-                                const jitteredX = Math.max(
-                                    LEFT + 3,
-                                    Math.min(
-                                        RIGHT - 3,
-                                        originalX + getJitter(customer.customerId, index)
-                                    )
-                                );
-
                                 const y = yPosition(customer.monetary);
+                                const jitteredX = markerX(customer, index, y);
                                 const isActive = point?.customer === customer;
                                 const markerProps = {
                                     "aria-label": `Customer ID: ${customer.customerId}`,
@@ -263,7 +311,7 @@ export default function SegmentationScatterPlot({
                                         <circle
                                             cx={jitteredX}
                                             cy={y}
-                                            r={3}
+                                            r={radius}
                                             className="segmentation-point"
                                             role="button"
                                             tabIndex={0}
@@ -274,7 +322,7 @@ export default function SegmentationScatterPlot({
                                         <circle
                                             cx={jitteredX}
                                             cy={y}
-                                            r={3}
+                                            r={radius}
                                             fill={color}
                                             fillOpacity={0.75}
                                             className="segmentation-point-marker"
@@ -285,7 +333,7 @@ export default function SegmentationScatterPlot({
                             })}
 
                             <text
-                                x={(LEFT + RIGHT) / 2}
+                                x={mobile ? WIDTH / 2 : (LEFT + RIGHT) / 2}
                                 y={HEIGHT - 8}
                                 textAnchor="middle"
                                 className="segmentation-axis-title"

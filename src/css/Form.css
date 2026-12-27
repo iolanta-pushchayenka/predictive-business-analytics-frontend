@@ -129,6 +129,11 @@
 }
 
 .auth-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     color: #68428f;
     font-weight: 600;
     text-decoration: underline;

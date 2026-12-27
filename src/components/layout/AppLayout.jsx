@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useMatch } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
@@ -26,6 +26,8 @@ export default function AppLayout() {
 
 export function Workspace({ upload, children, title }) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const menuButton = useRef(null);
+    const closeButton = useRef(null);
     const location = useLocation();
 
     const savedAnalysis = useMatch("/history/:analysisId");
@@ -33,13 +35,18 @@ export function Workspace({ upload, children, title }) {
         ? "Saved analysis"
         : pageTitles[location.pathname] || "Workspace";
 
-    // Close the mobile menu using the Escape key.
+    function closeSidebar() {
+        setIsSidebarOpen(false);
+        menuButton.current?.focus();
+    }
+
     useEffect(() => {
         if (!isSidebarOpen) return;
 
+        closeButton.current?.focus();
         const handleKeyDown = (event) => {
             if (event.key === "Escape") {
-                setIsSidebarOpen(false);
+                closeSidebar();
             }
         };
 
@@ -50,10 +57,11 @@ export function Workspace({ upload, children, title }) {
 
     return (
         <div className="app-layout">
-            <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+            <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} closeButton={closeButton} />
 
             <div className="app-main">
                 <Header
+                    menuButton={menuButton}
                     pageTitle={title ?? pageTitle}
                     isMenuOpen={isSidebarOpen}
                     onMenuClick={() => setIsSidebarOpen((open) => !open)}
