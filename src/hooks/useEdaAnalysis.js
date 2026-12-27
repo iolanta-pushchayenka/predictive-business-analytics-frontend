@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api/apiClient.js";
+import { durationMs, operationMetrics } from "../utils/operationMetrics.js";
 
 // Run EDA in the selected computation environment.
 export function useEdaAnalysis({ upload, token, enabled = true, historySessionKey = null }) {
@@ -19,6 +20,7 @@ export function useEdaAnalysis({ upload, token, enabled = true, historySessionKe
         formats
     } = upload;
 
+    const trial = upload?.trial;
     const filename = upload?.file?.name ?? null;
 
     // Allow users to retry analysis after an error.
@@ -44,7 +46,8 @@ export function useEdaAnalysis({ upload, token, enabled = true, historySessionKe
             return {
                 eda: response.result,
                 metrics: {
-                    edaMs: response.metrics?.computationMs ?? null
+                    ...response.metrics,
+                    edaMs: durationMs(response.metrics?.computationMs)
                 }
             };
         }
@@ -108,22 +111,26 @@ export function useEdaAnalysis({ upload, token, enabled = true, historySessionKe
                     throw new Error("Unsupported processing mode.");
                 }
 
-                const elapsedMs = performance.now() - startTime;
-
                 if (cancelled) return;
 
-                if (!response?.eda) {
+                if (
+                    !response?.eda ||
+                    (trial &&
+                        (typeof response.eda.totalRevenue !== "string" ||
+                            !/^-?\d+(\.\d{1,6})?$/.test(response.eda.totalRevenue)))
+                ) {
                     throw new Error("The analysis returned no EDA results.");
                 }
 
+                const elapsedMs = durationMs(performance.now() - startTime);
                 setEda(response.eda);
 
                 setMetrics({
-                    ...response.metrics,
-                    elapsedMs,
-                    mode: processingMode
+                    ...operationMetrics(response.metrics, processingMode, "edaMs", elapsedMs),
+                    elapsedMs
                 });
             } catch (err) {
+                if (!cancelled) trial?.finish("eda_error");
                 if (cancelled) return;
 
                 setError(err.message || "Failed to calculate EDA.");
@@ -134,7 +141,8 @@ export function useEdaAnalysis({ upload, token, enabled = true, historySessionKe
             }
         }
 
-        execute();
+        if (trial) trial.launch(() => !cancelled, execute);
+        else execute();
 
         // Ignore outdated results after navigation or input changes.
         return () => {
@@ -151,6 +159,7 @@ export function useEdaAnalysis({ upload, token, enabled = true, historySessionKe
         formats,
         token,
         historySessionKey,
+        trial,
         filename,
         retryCount
     ]);

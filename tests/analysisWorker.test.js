@@ -1,11 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
     parseCsv,
     profileDataset,
     validateMapping,
     validateDataset,
-    calculateEda
+    calculateEda,
+    selectAnalysisRows,
+    runForecast,
+    runSegmentation
 } from "analytics-core";
 
 // Mock shared analytics functions to test Worker task routing.
@@ -14,7 +17,10 @@ vi.mock("analytics-core", () => ({
     profileDataset: vi.fn(),
     validateMapping: vi.fn(),
     validateDataset: vi.fn(),
-    calculateEda: vi.fn()
+    calculateEda: vi.fn(),
+    selectAnalysisRows: vi.fn(),
+    runForecast: vi.fn(),
+    runSegmentation: vi.fn()
 }));
 
 // Initialize the Worker handler in a simulated environment.
@@ -37,9 +43,9 @@ function expectSuccess(worker, id, result) {
         id,
         type: "SUCCESS",
         result,
-        metrics: {
+        metrics: expect.objectContaining({
             computationMs: expect.any(Number)
-        }
+        })
     });
 }
 
@@ -55,9 +61,10 @@ function expectError(worker, id, message) {
 describe("analysis.worker", () => {
     beforeEach(() => {
         vi.resetModules();
-        vi.clearAllMocks();
-        vi.unstubAllGlobals();
+        vi.resetAllMocks();
     });
+
+    afterEach(() => vi.unstubAllGlobals());
 
     it("returns EDA results for a valid task", async () => {
         const worker = await createTestWorker();
@@ -85,6 +92,38 @@ describe("analysis.worker", () => {
         expect(calculateEda).toHaveBeenCalledWith(payload);
         expectSuccess(worker, 1, expectedResult);
     });
+
+    it.each([
+        ["CALCULATE_EDA", calculateEda, null, 7],
+        ["CALCULATE_FORECAST", runForecast, 3, 21],
+        ["CALCULATE_SEGMENTATION", runSegmentation, 3, 10]
+    ])(
+        "isolates the synchronous core call for %s",
+        async (type, algorithm, preparationMs, total) => {
+            const worker = await createTestWorker();
+            let time = 100;
+            vi.stubGlobal("performance", { now: () => time });
+            validateDataset.mockImplementationOnce(() => {
+                time += 3;
+                return { preparedRows: [] };
+            });
+            selectAnalysisRows.mockImplementationOnce(() => {
+                time += 11;
+                return { rows: [] };
+            });
+            algorithm.mockImplementationOnce(() => {
+                time += 7;
+                return {};
+            });
+            const payload = { mapping: { customerId: "customer", orderId: "order" } };
+            await worker.onmessage({ data: { id: 1, type, payload } });
+            expect(worker.postMessage.mock.calls[0][0].metrics).toEqual({
+                operationComputeMs: 7,
+                preparationMs,
+                computationMs: total
+            });
+        }
+    );
 
     it("rejects unknown task types", async () => {
         const worker = await createTestWorker();

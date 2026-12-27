@@ -20,7 +20,7 @@ const navigationItems = [
 ];
 
 // Display workspace navigation and highlight the active page.
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({ isOpen, onClose, closeButton }) {
     return (
         <>
             {isOpen && (
@@ -49,6 +49,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
                     <button
                         type="button"
+                        ref={closeButton}
                         className="app-sidebar-close"
                         onClick={onClose}
                         aria-label="Close navigation"

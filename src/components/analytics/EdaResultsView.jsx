@@ -6,7 +6,7 @@ import BestSalesDays from "./BestSalesDays";
 import RevenueConcentrationChart from "./RevenueConcentrationChart";
 
 // Display completed EDA calculations without managing their execution.
-export default function EdaResultsView({ eda }) {
+export default function EdaResultsView({ eda, valueRef }) {
     const {
         totalRevenue,
         numberOfOrders,
@@ -27,6 +27,7 @@ export default function EdaResultsView({ eda }) {
             <div className="kpi-grid">
                 <KpiCard
                     title="Total Sales"
+                    valueRef={valueRef}
                     value={formatMoney(totalRevenue)}
                     change={monthlyChanges?.changes?.totalSales}
                 />

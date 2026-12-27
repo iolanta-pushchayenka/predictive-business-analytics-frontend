@@ -1,10 +1,11 @@
 import { Menu } from "lucide-react";
 
 // Display the current workspace page and mobile navigation button.
-export default function Header({ pageTitle, onMenuClick, isMenuOpen }) {
+export default function Header({ pageTitle, onMenuClick, isMenuOpen, menuButton }) {
     return (
         <header className="app-header">
             <button
+                ref={menuButton}
                 type="button"
                 className="app-header-menu"
                 onClick={onMenuClick}

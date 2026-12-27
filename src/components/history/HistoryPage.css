@@ -60,7 +60,7 @@
     height: 100%;
     padding: 12px 0;
     border: none;
-    outline: none;
+    min-height: 44px;
     background: transparent;
     font: inherit;
     font-size: 14px;
@@ -137,7 +137,7 @@
 
 .history-page__dropdown-panel select {
     width: 100%;
-    min-height: 38px;
+    min-height: 44px;
     padding: 8px;
     border: 1px solid #d5c9e0;
     border-radius: 7px;
@@ -156,10 +156,11 @@
     max-width: 596px;
     margin: 4px 0 15px;
     font-size: 12px;
-    color: #77717d;
+    color: #665a75;
 }
 
 .history-page__reset {
+    min-height: 44px;
     padding: 4px 0;
     border: none;
     background: transparent;
@@ -325,7 +326,7 @@
     justify-content: center;
     gap: 9px;
     flex-shrink: 0;
-    min-height: 30px;
+    min-height: 44px;
     padding: 5px 13px;
     border: none;
     border-radius: 30px;
@@ -342,6 +343,7 @@
     background: #653e8c;
 }
 
+.history-page__search input:focus-visible,
 .history-card__open:focus-visible,
 .history-page__toolbar-button:focus-visible,
 .history-page__reset:focus-visible {
@@ -417,10 +419,6 @@
         min-height: 48px;
     }
 
-    .history-page__toolbar-button {
-        min-height: 40px;
-    }
-
     .history-card {
         padding: 17px;
         gap: 16px;
@@ -453,7 +451,6 @@
 
     .history-card__open {
         width: 100%;
-        min-height: 39px;
         font-size: 12px;
     }
 

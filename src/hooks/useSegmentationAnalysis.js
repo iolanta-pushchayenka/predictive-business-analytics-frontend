@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { requestSegmentation } from "../api/segmentationApi.js";
+import { operationMetrics } from "../utils/operationMetrics.js";
 
 // Create the initial segmentation state for an analysis session.
 function createInitialState(sessionKey = null) {
@@ -29,6 +30,7 @@ export function useSegmentationAnalysis({
     const processingMode = upload?.processingMode;
     const analysisVersion = upload?.analysisVersion ?? 0;
     const runTask = upload?.runTask;
+    const trial = upload?.trial;
     const filename = upload?.file?.name ?? null;
 
     // Identify the dataset, computation environment and authenticated session.
@@ -115,17 +117,6 @@ export function useSegmentationAnalysis({
                 return;
             }
 
-            const options =
-                mode === "auto" ? { mode: "auto", seed: 42 } : { mode: "manual", k, seed: 42 };
-
-            const payload = {
-                rows,
-                columns,
-                mapping,
-                formats,
-                options
-            };
-
             // Preserve previous results only inside the same analysis session.
             setState((previous) => ({
                 ...(previous.sessionKey === sessionKey ? previous : createInitialState(sessionKey)),
@@ -134,6 +125,10 @@ export function useSegmentationAnalysis({
             }));
 
             try {
+                const startTime = performance.now();
+                const options =
+                    mode === "auto" ? { mode: "auto", seed: 42 } : { mode: "manual", k, seed: 42 };
+                const payload = { rows, columns, mapping, formats, options };
                 let response;
 
                 if (processingMode === "client") {
@@ -166,7 +161,12 @@ export function useSegmentationAnalysis({
                     throw new Error("The segmentation response is empty.");
                 }
 
-                const metrics = response?.metrics ?? null;
+                const metrics = operationMetrics(
+                    response.metrics,
+                    processingMode,
+                    "segmentationMs",
+                    performance.now() - startTime
+                );
 
                 // Cache only successful calculations.
                 cacheRef.current.entries.set(configKey, {
@@ -182,6 +182,7 @@ export function useSegmentationAnalysis({
                     error: null
                 });
             } catch (error) {
+                if (active) trial?.finish("segmentation_error");
                 if (!active) return;
 
                 // Keep the last successful result when recalculation fails.
@@ -198,7 +199,8 @@ export function useSegmentationAnalysis({
             }
         }
 
-        calculateSegmentation();
+        if (trial) trial.launch(() => active, calculateSegmentation);
+        else calculateSegmentation();
 
         // Prevent outdated asynchronous responses from updating state.
         return () => {
@@ -219,6 +221,7 @@ export function useSegmentationAnalysis({
         configKey,
         sessionKey,
         historySessionKey,
+        trial,
         filename,
         retryCount
     ]);

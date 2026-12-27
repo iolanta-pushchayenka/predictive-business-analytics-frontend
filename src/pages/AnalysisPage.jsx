@@ -85,7 +85,7 @@ export default function AnalysisPage() {
                         </div>
                     </div>
                 ) : eda ? (
-                    <EdaResultsView eda={eda} />
+                    <EdaResultsView eda={eda} valueRef={upload.trial?.valueRef} />
                 ) : (
                     <div className="analysis-content">
                         <p role="status">No EDA results available.</p>

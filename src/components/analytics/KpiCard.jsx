@@ -2,7 +2,7 @@ import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import "./KpiCard.css";
 
 // Display a reusable analytics KPI with an optional change or description.
-export default function KpiCard({ title, value, change, description }) {
+export default function KpiCard({ title, value, change, description, valueRef }) {
     const hasChange = change !== null && change !== undefined && change !== "" && change !== "N/A";
 
     const isPositive = hasChange && String(change).startsWith("+");
@@ -16,7 +16,11 @@ export default function KpiCard({ title, value, change, description }) {
         <article className="kpi-card">
             <p className="kpi-card-title">{title}</p>
 
-            <p className="kpi-card-value" title={value != null ? String(value) : undefined}>
+            <p
+                ref={valueRef}
+                className="kpi-card-value"
+                title={value != null ? String(value) : undefined}
+            >
                 {value ?? "Not available"}
             </p>
 

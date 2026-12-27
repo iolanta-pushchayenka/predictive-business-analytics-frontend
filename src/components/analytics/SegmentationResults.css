@@ -371,6 +371,35 @@
 }
 
 /* Mobile. */
+@media (max-width: 767px) {
+    .segmentation-tick,
+    .segmentation-axis-title {
+        fill: #665a75;
+        font-size: 13px;
+    }
+
+    .segmentation-axis-title {
+        font-weight: 500;
+    }
+
+    .segmentation-point-marker {
+        stroke: white;
+        stroke-width: 1px;
+    }
+
+    .segmentation-legend-item {
+        color: #665a75;
+        font-size: 14px;
+        gap: 8px;
+    }
+
+    .segmentation-color-dot {
+        flex-basis: 12px;
+        width: 12px;
+        height: 12px;
+    }
+}
+
 @media (max-width: 600px) {
     .segmentation-chart-topbar .segmentation-controls {
         flex-direction: column;
